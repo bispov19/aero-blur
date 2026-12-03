@@ -1,0 +1,15 @@
+{
+  "uuid": "aero-blur@bispov19",
+  "name": "Aero Blur",
+  "description": "Light, static frosted glass for the GNOME Shell top bar.\n\n• The wallpaper behind the top bar is blurred once and kept in a cache\n• It is only blurred again when the wallpaper, a monitor, the scale or a setting changes: no timers and no redraw every frame\n• Adjustable blur, brightness, noise, tint color, tint strength and glass opacity\n• Global values, with the option to customize the top bar on its own\n• Multiple monitors and fractional scaling\n• Preferences in English and Brazilian Portuguese\n\nApp windows and the menus inside apps are never blurred.",
+  "shell-version": [
+    "51"
+  ],
+  "url": "https://github.com/bispov19/aero-blur",
+  "author": "ViniB19",
+  "author-url": "https://github.com/bispov19",
+  "license": "GPL-3.0-or-later",
+  "settings-schema": "org.gnome.shell.extensions.aero-blur",
+  "gettext-domain": "aero-blur",
+  "version-name": "0.1.0"
+}

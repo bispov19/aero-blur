@@ -1,0 +1,12 @@
+/*
+ * Aero Blur
+ * Copyright (C) 2026 ViniB19
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Styles used inside GNOME Shell. The glass itself is drawn by lib/blurLayer.js;
+ * here the top bar only drops its own solid background so the glass shows.
+ */
+
+#panel.aero-blur-panel {
+    background-color: transparent;
+}

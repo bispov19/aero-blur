@@ -1,0 +1,190 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR ViniB19
+# This file is distributed under the same license as the Aero Blur package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Aero Blur\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:48-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: prefs.js:30
+msgid "Light, static frosted glass for GNOME Shell."
+msgstr ""
+
+#: prefs.js:37
+msgid "Web Developer · Author and maintainer"
+msgstr ""
+
+#: prefs.js:39
+msgid "Static blur on the top bar"
+msgstr ""
+
+#: prefs.js:40
+msgid "Blurred once and kept in a cache"
+msgstr ""
+
+#: prefs.js:41
+msgid "No timers and no redraw every frame"
+msgstr ""
+
+#: prefs.js:42
+msgid "Brightness, noise, tint and opacity"
+msgstr ""
+
+#: prefs.js:43
+msgid "Global or per-element style"
+msgstr ""
+
+#: prefs.js:44
+msgid "Multiple monitors and fractional scaling"
+msgstr ""
+
+#: prefs/aboutPage.js:59
+#, javascript-format
+msgid "Version %s"
+msgstr ""
+
+#: prefs/aboutPage.js:77
+msgid "About"
+msgstr ""
+
+#: prefs/aboutPage.js:85
+msgid "Links"
+msgstr ""
+
+#: prefs/aboutPage.js:88
+msgid "GitHub repository"
+msgstr ""
+
+#: prefs/aboutPage.js:93
+msgid "License: GNU GPL version 3 or later"
+msgstr ""
+
+#: prefs/aboutPage.js:98
+msgid "Credits"
+msgstr ""
+
+#: prefs/aboutPage.js:106
+msgid "Features"
+msgstr ""
+
+#: prefs/aboutPage.js:112
+msgid "Notice"
+msgstr ""
+
+#: prefs/aboutPage.js:113
+msgid ""
+"Aero Blur is an independent, open source project. Its code, icon and texts "
+"are original."
+msgstr ""
+
+#: prefs/elementsPage.js:19
+msgid "Blur"
+msgstr ""
+
+#: prefs/elementsPage.js:24
+msgid "Custom style"
+msgstr ""
+
+#: prefs/elementsPage.js:25
+msgid "Off: uses the values of the General page"
+msgstr ""
+
+#: prefs/elementsPage.js:38
+msgid "Copy the General values"
+msgstr ""
+
+#: prefs/elementsPage.js:57
+msgid "Elements"
+msgstr ""
+
+#: prefs/elementsPage.js:64
+msgid "Top bar"
+msgstr ""
+
+#: prefs/elementsPage.js:65
+msgid "The bar at the top of the primary monitor."
+msgstr ""
+
+#: prefs/generalPage.js:16
+msgid "Restore defaults?"
+msgstr ""
+
+#: prefs/generalPage.js:17
+msgid ""
+"Every Aero Blur setting, including the custom style of each element, goes "
+"back to its default value."
+msgstr ""
+
+#: prefs/generalPage.js:21
+msgid "Cancel"
+msgstr ""
+
+#: prefs/generalPage.js:22
+msgid "Restore"
+msgstr ""
+
+#: prefs/generalPage.js:42
+msgid "General"
+msgstr ""
+
+#: prefs/generalPage.js:47
+msgid "Glass"
+msgstr ""
+
+#: prefs/generalPage.js:48
+msgid ""
+"Used by every element that does not have its own style. The blur is made "
+"once and kept in a cache; it is only made again when the wallpaper, a "
+"monitor, the scale or a setting changes."
+msgstr ""
+
+#: prefs/generalPage.js:60
+msgid "Restore defaults"
+msgstr ""
+
+#: prefs/widgets.js:135
+msgid "Blur intensity"
+msgstr ""
+
+#: prefs/widgets.js:140
+msgid "Brightness"
+msgstr ""
+
+#: prefs/widgets.js:141
+msgid "Of the blurred wallpaper"
+msgstr ""
+
+#: prefs/widgets.js:146
+msgid "Noise"
+msgstr ""
+
+#: prefs/widgets.js:147
+msgid "A fine grain that avoids color banding"
+msgstr ""
+
+#: prefs/widgets.js:152
+msgid "Tint color"
+msgstr ""
+
+#: prefs/widgets.js:156
+msgid "Tint strength"
+msgstr ""
+
+#: prefs/widgets.js:161
+msgid "Glass opacity"
+msgstr ""
+
+#: prefs/widgets.js:162
+msgid "Lower values let more of the sharp wallpaper show through"
+msgstr ""

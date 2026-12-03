@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Aero Blur
+  Copyright (C) 2026 ViniB19
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<schemalist gettext-domain="aero-blur">
+  <schema id="org.gnome.shell.extensions.aero-blur"
+          path="/org/gnome/shell/extensions/aero-blur/">
+
+    <!-- Global glass style, used by every element that is not customized. -->
+    <key name="blur-radius" type="i">
+      <range min="0" max="100"/>
+      <default>40</default>
+      <summary>Blur intensity</summary>
+    </key>
+    <key name="brightness" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.75</default>
+      <summary>Brightness of the blurred wallpaper</summary>
+    </key>
+    <key name="noise" type="d">
+      <range min="0.0" max="0.5"/>
+      <default>0.04</default>
+      <summary>Strength of the noise grain on the glass</summary>
+    </key>
+    <key name="tint-color" type="s">
+      <default>'rgb(16,18,26)'</default>
+      <summary>Tint color of the glass</summary>
+    </key>
+    <key name="tint-opacity" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.25</default>
+      <summary>Strength of the tint color</summary>
+    </key>
+    <key name="opacity" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>Opacity of the blurred glass</summary>
+    </key>
+
+    <!-- Top bar -->
+    <key name="panel-enabled" type="b">
+      <default>true</default>
+      <summary>Blur the top bar</summary>
+    </key>
+    <key name="panel-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the top bar</summary>
+    </key>
+    <key name="panel-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the top bar</summary>
+      <description>Only used when panel-custom is true. Keys missing here fall back to the global values.</description>
+    </key>
+  </schema>
+</schemalist>

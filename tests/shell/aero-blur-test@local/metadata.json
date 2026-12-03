@@ -1,0 +1,6 @@
+{
+  "uuid": "aero-blur-test@local",
+  "name": "Aero Blur test runner",
+  "description": "Automatic checks for Aero Blur. Only used by scripts/test-shell.sh.",
+  "shell-version": ["51"]
+}

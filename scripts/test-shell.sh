@@ -12,6 +12,9 @@
 #   AERO_TEST_MONITOR2=1280x1024 ./scripts/test-shell.sh   # two monitors
 #   AERO_TEST_OUT=/some/dir ./scripts/test-shell.sh        # also save screenshots
 #   AERO_TEST_EXTRA="uuid1 uuid2" ./scripts/test-shell.sh   # with your other extensions
+#   AERO_TEST_EXTRA_DIRS="/path/a /path/b" AERO_TEST_SCENARIO=compat ./scripts/test-shell.sh
+#   AERO_TEST_SCALE=2 ./scripts/test-shell.sh                # interface scale 2
+#   AERO_TEST_DCONF="dash-enabled=false panel-mode='dynamic'"   # start with these settings
 
 set -uo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,6 +30,12 @@ unzip -q "$PROJECT_DIR/dist/$UUID.shell-extension.zip" -d "$EXT_DIR/$UUID"
 glib-compile-schemas "$EXT_DIR/$UUID/schemas"
 ln -s "$PROJECT_DIR/tests/shell/aero-blur-test@local" "$EXT_DIR/aero-blur-test@local"
 EXTRA_LIST=""
+for dir in ${AERO_TEST_EXTRA_DIRS:-}; do
+    uuid="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['uuid'])" "$dir/metadata.json")"
+    ln -s "$dir" "$EXT_DIR/$uuid"
+    glib-compile-schemas "$dir/schemas" 2>/dev/null || true
+    EXTRA_LIST="$EXTRA_LIST'$uuid', "
+done
 for x in ${AERO_TEST_EXTRA:-}; do
     ln -s "$(readlink -f "${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$x")" "$EXT_DIR/$x"
     EXTRA_LIST="$EXTRA_LIST'$x', "
@@ -39,14 +48,18 @@ dconf write /org/gnome/shell/welcome-dialog-last-shown-version "'999'"
 dconf write /org/gnome/desktop/background/picture-uri "'$WALLPAPER'"
 dconf write /org/gnome/desktop/background/picture-uri-dark "'$WALLPAPER'"
 dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
-exec timeout 300 gnome-shell --headless --virtual-monitor ${AERO_TEST_MONITOR:-1920x1080} ${AERO_TEST_MONITOR2:+--virtual-monitor $AERO_TEST_MONITOR2} --wayland --no-x11
+[ -n "${AERO_TEST_SCALE:-}" ] && dconf write /org/gnome/desktop/interface/scaling-factor "uint32 ${AERO_TEST_SCALE:-}"
+for pair in ${AERO_TEST_DCONF:-}; do dconf write "/org/gnome/shell/extensions/aero-blur/\${pair%%=*}" "\${pair#*=}"; done
+exec timeout 600 \${AERO_TEST_GDB:+gdb -batch -x $WORK/gdb.cmd --args} gnome-shell --headless --virtual-monitor ${AERO_TEST_MONITOR:-1920x1080} ${AERO_TEST_MONITOR2:+--virtual-monitor $AERO_TEST_MONITOR2} --wayland --no-x11
 INNER
 chmod +x "$WORK/session.sh"
+printf 'set pagination off\nset debuginfod enabled off\nset breakpoint pending on\nbreak pixman_region32_init_rect if (int)$ecx < 0 || (int)$r8d < 0\nrun\nbt 30\ncontinue\nbt 30\ncontinue\n' > "$WORK/gdb.cmd"
 
 echo "==> Starting a headless GNOME Shell ($WORK)"
 env -u WAYLAND_DISPLAY -u DISPLAY \
     XDG_CONFIG_HOME="$WORK/config" XDG_DATA_HOME="$WORK/data" XDG_CACHE_HOME="$WORK/cache" \
-    AERO_TEST_OUT="${AERO_TEST_OUT:-}" SHELL_DEBUG=backtrace-warnings \
+    AERO_TEST_OUT="${AERO_TEST_OUT:-}" AERO_TEST_PERF="${AERO_TEST_PERF:-}" AERO_TEST_SCENARIO="${AERO_TEST_SCENARIO:-}" AERO_PERF_ANIMATED="${AERO_PERF_ANIMATED:-}" AERO_PERF_SECONDS="${AERO_PERF_SECONDS:-}" AERO_TEST_GDB="${AERO_TEST_GDB:-}" \
+    AERO_TEST_WINDOW="$PROJECT_DIR/tests/shell/window.js" SHELL_DEBUG=backtrace-warnings \
     ${AERO_TEST_LANG:+LANG=$AERO_TEST_LANG LANGUAGE=${AERO_TEST_LANG%%.*}} \
     dbus-run-session -- "$WORK/session.sh" > "$WORK/shell.log" 2>&1
 

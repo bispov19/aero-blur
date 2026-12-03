@@ -1,5 +1,5 @@
 [
-  {"file": "screenshots/01-top-bar-glass.png", "caption": "The top bar with Aero Blur's static frosted glass"},
-  {"file": "screenshots/02-top-bar-closeup.png", "caption": "Close-up: the wallpaper line is blurred under the bar, with a fine grain"},
-  {"file": "screenshots/03-preferences.png", "caption": "Glass settings: blur, brightness, noise, tint and opacity"}
+  {"file": "screenshots/01-popup-glass.png", "caption": "Quick settings in the dynamic mode with liquid glass over an app window"},
+  {"file": "screenshots/02-overview.png", "caption": "The Overview on the cached, blurred wallpaper, with a glass dash"},
+  {"file": "screenshots/03-preferences.png", "caption": "Each element with its own switch, mode, corner radius, preset and picture"}
 ]

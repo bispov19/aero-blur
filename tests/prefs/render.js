@@ -77,8 +77,8 @@ function findAll(widget, predicate, found = []) {
 // The controls write the settings, and settings changes reach the controls.
 function checkControls() {
     const scales = findAll(pages[0], w => w instanceof Gtk.Scale);
-    if (scales.length !== 5)
-        fail(`expected 5 sliders on the General page, found ${scales.length}`);
+    if (scales.length !== 10)
+        fail(`expected 10 sliders on the General page, found ${scales.length}`);
     scales[0].set_value(33);
     if (settings.get_int('blur-radius') !== 33)
         fail('moving the intensity slider does not write blur-radius');
@@ -86,19 +86,35 @@ function checkControls() {
     if (Math.round(scales[1].get_value()) !== 50)
         fail('a brightness change does not reach its slider');
 
+    // Element page: the first element is the top bar; open its custom style.
     settings.set_boolean('panel-custom', true);
+    const expanders = findAll(pages[1], w => w instanceof Adw.ExpanderRow);
+    if (expanders.length < 32)
+        fail(`expected an expander per element and per custom style, found ${expanders.length}`);
+    expanders.forEach(e => (e.expanded = true));
     const elementScales = findAll(pages[1], w => w instanceof Gtk.Scale);
     elementScales[0].set_value(61);
     const style = settings.get_value('panel-style').deepUnpack();
     if (style['blur-radius']?.unpack() !== 61 || settings.get_int('blur-radius') !== 33)
         fail('the top bar custom intensity is not stored apart from the global one');
 
+    // Presets page: a preset shows up and can be duplicated.
+    settings.set_string('presets', JSON.stringify([{id: 't1', name: 'Test preset', style: {}}]));
+    const presetRows = findAll(pages[2], w => w instanceof Adw.ExpanderRow && w.title === 'Test preset');
+    if (presetRows.length !== 1)
+        fail('a saved preset is not listed');
+    const duplicate = findAll(pages[2], w => w instanceof Gtk.Button && w.icon_name === 'edit-copy-symbolic')[0];
+    duplicate?.emit('clicked');
+    if (JSON.parse(settings.get_string('presets')).length !== 2)
+        fail('duplicating a preset does not work');
+
     for (const key of settings.settings_schema.list_keys())
         settings.reset(key);
+    expanders.forEach(e => (e.expanded = false));
     if (Math.round(scales[0].get_value()) !== settings.get_int('blur-radius'))
         fail('restoring defaults does not update the sliders');
     else
-        print('PASS controls read and write the settings');
+        print('PASS controls, element styles and presets read and write the settings');
 }
 
 function capture(i) {

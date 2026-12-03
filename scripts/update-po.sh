@@ -12,7 +12,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=N_ \
     --package-name="Aero Blur" --copyright-holder="ViniB19" \
     --output=po/aero-blur.pot \
-    extension.js prefs.js lib/*.js lib/components/*.js prefs/*.js
+    $(find extension.js prefs.js lib prefs -name "*.js" | sort)
 
 for po in po/*.po; do
     [ -e "$po" ] || continue

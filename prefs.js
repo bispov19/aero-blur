@@ -16,6 +16,7 @@ import {buildAboutPage} from './prefs/aboutPage.js';
 import {keepTabsAtBottom} from './prefs/bottomTabs.js';
 import {buildElementsPage} from './prefs/elementsPage.js';
 import {buildGeneralPage} from './prefs/generalPage.js';
+import {buildPresetsPage} from './prefs/presetsPage.js';
 
 /**
  * Data shown on the About page. Only features that really work are listed.
@@ -28,7 +29,7 @@ function aboutInfo(metadata, path) {
     const repoUrl = metadata.url ?? 'https://github.com/bispov19/aero-blur';
     return {
         name: 'Aero Blur',
-        description: _('Light, static frosted glass for GNOME Shell.'),
+        description: _('Frosted glass for GNOME Shell: static and light by default, dynamic and liquid when you want.'),
         version: metadata['version-name'] ?? String(metadata.version ?? '?'),
         license: 'GPL-3.0-or-later',
         copyright: 'Copyright © 2026 ViniB19',
@@ -37,12 +38,14 @@ function aboutInfo(metadata, path) {
         logoPath: GLib.build_filenamev([path, 'icons', 'aero-blur-logo.svg']),
         author: {name: 'ViniB19', role: _('Web Developer · Author and maintainer')},
         features: [
-            _('Static blur on the top bar'),
-            _('Blurred once and kept in a cache'),
-            _('No timers and no redraw every frame'),
-            _('Brightness, noise, tint and opacity'),
-            _('Global or per-element style'),
-            _('Multiple monitors and fractional scaling'),
+            _('Top bar, dash, docks and window list'),
+            _('Popups, notifications, OSD, switchers and dialogs'),
+            _('Overview, app folders, lock screen and screenshot tool'),
+            _('Static (cached) and dynamic modes'),
+            _('Rounded corners without leaks in both modes'),
+            _('Liquid glass, pixelation, noise, tint and shadow'),
+            _('Presets and per-element styles'),
+            _('Dash to Dock and Dash to Panel'),
         ],
     };
 }
@@ -62,9 +65,10 @@ export default class AeroBlurPreferences extends ExtensionPreferences {
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
         window.title = 'Aero Blur';
-        window.set_default_size(720, 760);
+        window.set_default_size(760, 820);
         window.add(buildGeneralPage({window, settings, cleanups}));
-        window.add(buildElementsPage({settings, cleanups}));
+        window.add(buildElementsPage({window, settings, cleanups}));
+        window.add(buildPresetsPage({window, settings, cleanups}));
         window.add(buildAboutPage({window, info: aboutInfo(this.metadata, this.path)}));
         keepTabsAtBottom(window);
 

@@ -3,40 +3,43 @@
 # Copyright (C) 2026 ViniB19
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# screenshots.sh — remakes every picture from the real extension: the top bar
-# in a headless GNOME Shell (scripts/test-shell.sh) and the preferences window
-# (scripts/test-prefs.sh). English pictures go to store/screenshots/ (for
-# extensions.gnome.org), Portuguese ones to docs/screenshots/ (README).
+# screenshots.sh — remakes every picture from the real extension: the Shell
+# scenes in a headless GNOME Shell (scripts/test-shell.sh, with a test window
+# behind the popups) and the preferences window (scripts/test-prefs.sh).
+# English pictures go to store/screenshots/ (extensions.gnome.org),
+# Portuguese ones to docs/screenshots/ (README).
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-WALLPAPER="file:///usr/share/backgrounds/gnome/map-d.svg"
 
 shoot() {
     local lang="$1" out="$2"
-    local shell_out prefs_log
-    shell_out="$(mktemp -d)"
-    AERO_TEST_LANG="$lang" AERO_TEST_WALLPAPER="$WALLPAPER" AERO_TEST_OUT="$shell_out" \
-        ./scripts/test-shell.sh >/dev/null
-    prefs_log="$(AERO_PREFS_LANG="$lang" ./scripts/test-prefs.sh)"
-    local prefs_out
-    prefs_out="$(sed -n 's/^Pictures: //p' <<< "$prefs_log")"
-    mkdir -p "$out"
-    cp "$shell_out/full.png" "$out/top-bar.png"
-    cp "$shell_out/closeup.png" "$out/top-bar-closeup.png"
-    cp "$prefs_out/dark-1.png" "$out/preferences.png"
-    cp "$prefs_out/dark-2.png" "$out/elements.png"
-    cp "$prefs_out/dark-3.png" "$out/about.png"
+    AERO_TEST_LANG="$lang" AERO_TEST_OUT="$out" ./scripts/test-shell.sh >/dev/null
+    local prefs
+    prefs="$(AERO_PREFS_LANG="$lang" ./scripts/test-prefs.sh | sed -n 's/^Pictures: //p')"
+    cp "$prefs/dark-1.png" "$out/preferences.png"
+    cp "$prefs/dark-2.png" "$out/elements.png"
+    cp "$prefs/dark-3.png" "$out/presets.png"
+    cp "$prefs/dark-4.png" "$out/about.png"
 }
 
 echo "==> English (store/screenshots)"
-TMP_EN="$(mktemp -d)"
-shoot en_US.UTF-8 "$TMP_EN"
+EN="$(mktemp -d)"
+shoot en_US.UTF-8 "$EN"
 mkdir -p store/screenshots
-cp "$TMP_EN/top-bar.png" store/screenshots/01-top-bar-glass.png
-cp "$TMP_EN/top-bar-closeup.png" store/screenshots/02-top-bar-closeup.png
-cp "$TMP_EN/preferences.png" store/screenshots/03-preferences.png
+rm -f store/screenshots/*.png
+cp "$EN/quick-settings-liquid-full.png" store/screenshots/01-popup-glass.png
+cp "$EN/overview.png" store/screenshots/02-overview.png
+cp "$EN/elements.png" store/screenshots/03-preferences.png
 
 echo "==> Portuguese (docs/screenshots)"
-shoot pt_BR.UTF-8 docs/screenshots
+PT="$(mktemp -d)"
+shoot pt_BR.UTF-8 "$PT"
+mkdir -p docs/screenshots
+rm -f docs/screenshots/*.png
+for name in desktop overview quick-settings-static quick-settings-dynamic quick-settings-liquid \
+    quick-settings-pixelate calendar notification osd switcher dialog app-folder lockscreen \
+    window-list preferences elements presets about; do
+    [ -f "$PT/$name.png" ] && cp "$PT/$name.png" "docs/screenshots/$name.png"
+done
 echo "==> Done"

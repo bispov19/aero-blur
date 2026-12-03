@@ -8,7 +8,7 @@
   <schema id="org.gnome.shell.extensions.aero-blur"
           path="/org/gnome/shell/extensions/aero-blur/">
 
-    <!-- Global glass style, used by every element that is not customized. -->
+    <!-- Global glass style, used by every element without a preset or custom style. -->
     <key name="blur-radius" type="i">
       <range min="0" max="100"/>
       <default>40</default>
@@ -17,16 +17,16 @@
     <key name="brightness" type="d">
       <range min="0.0" max="1.0"/>
       <default>0.75</default>
-      <summary>Brightness of the blurred wallpaper</summary>
+      <summary>Brightness of the blurred background</summary>
     </key>
     <key name="noise" type="d">
       <range min="0.0" max="0.5"/>
       <default>0.04</default>
-      <summary>Strength of the noise grain on the glass</summary>
+      <summary>Strength of the noise grain</summary>
     </key>
     <key name="tint-color" type="s">
       <default>'rgb(16,18,26)'</default>
-      <summary>Tint color of the glass</summary>
+      <summary>Tint color</summary>
     </key>
     <key name="tint-opacity" type="d">
       <range min="0.0" max="1.0"/>
@@ -36,13 +36,81 @@
     <key name="opacity" type="d">
       <range min="0.0" max="1.0"/>
       <default>1.0</default>
-      <summary>Opacity of the blurred glass</summary>
+      <summary>Opacity of the glass</summary>
+    </key>
+    <key name="pixelate" type="i">
+      <range min="0" max="32"/>
+      <default>0</default>
+      <summary>Pixel size of the pixelation effect (0 is off)</summary>
+    </key>
+    <key name="liquid-glass" type="b">
+      <default>false</default>
+      <summary>Liquid glass: refraction at the edges and a specular rim</summary>
+    </key>
+    <key name="liquid-intensity" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.6</default>
+      <summary>Strength of the liquid glass</summary>
+    </key>
+    <key name="border" type="b">
+      <default>false</default>
+      <summary>Thin light border</summary>
+    </key>
+    <key name="border-color" type="s">
+      <default>'rgba(255,255,255,0.22)'</default>
+      <summary>Border color</summary>
+    </key>
+    <key name="shadow" type="b">
+      <default>true</default>
+      <summary>Shadow under floating glass</summary>
+    </key>
+    <key name="shadow-softness" type="i">
+      <range min="0" max="400"/>
+      <default>200</default>
+      <summary>Shadow softness</summary>
+    </key>
+    <key name="shadow-spread" type="i">
+      <range min="0" max="200"/>
+      <default>20</default>
+      <summary>Shadow spread</summary>
+    </key>
+    <key name="shadow-offset-y" type="i">
+      <range min="-200" max="200"/>
+      <default>20</default>
+      <summary>Shadow vertical offset</summary>
+    </key>
+    <key name="shadow-color" type="s">
+      <default>'rgba(0,0,0,0.45)'</default>
+      <summary>Shadow color</summary>
+    </key>
+
+    <!-- Presets: a JSON list of {"id", "name", "style"}. -->
+    <key name="presets" type="s">
+      <default>'[]'</default>
+      <summary>Saved presets</summary>
     </key>
 
     <!-- Top bar -->
     <key name="panel-enabled" type="b">
       <default>true</default>
-      <summary>Blur the top bar</summary>
+      <summary>Glass on the top bar</summary>
+    </key>
+    <key name="panel-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the top bar: static or dynamic</summary>
+    </key>
+    <key name="panel-radius" type="i">
+      <range min="0" max="200"/>
+      <default>0</default>
+      <summary>Corner radius of the top bar</summary>
+    </key>
+    <key name="panel-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the top bar (empty: the global values)</summary>
+    </key>
+    <key name="panel-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the top bar (empty: the wallpaper)</summary>
     </key>
     <key name="panel-custom" type="b">
       <default>false</default>
@@ -51,7 +119,487 @@
     <key name="panel-style" type="a{sv}">
       <default>{}</default>
       <summary>Custom style of the top bar</summary>
-      <description>Only used when panel-custom is true. Keys missing here fall back to the global values.</description>
+      <description>Only used when panel-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Dash and docks -->
+    <key name="dash-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the dash and docks</summary>
+    </key>
+    <key name="dash-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the dash and docks: static or dynamic</summary>
+    </key>
+    <key name="dash-radius" type="i">
+      <range min="0" max="200"/>
+      <default>24</default>
+      <summary>Corner radius of the dash and docks</summary>
+    </key>
+    <key name="dash-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the dash and docks (empty: the global values)</summary>
+    </key>
+    <key name="dash-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the dash and docks (empty: the wallpaper)</summary>
+    </key>
+    <key name="dash-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the dash and docks</summary>
+    </key>
+    <key name="dash-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the dash and docks</summary>
+      <description>Only used when dash-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Window list -->
+    <key name="window-list-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the window list</summary>
+    </key>
+    <key name="window-list-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the window list: static or dynamic</summary>
+    </key>
+    <key name="window-list-radius" type="i">
+      <range min="0" max="200"/>
+      <default>0</default>
+      <summary>Corner radius of the window list</summary>
+    </key>
+    <key name="window-list-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the window list (empty: the global values)</summary>
+    </key>
+    <key name="window-list-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the window list (empty: the wallpaper)</summary>
+    </key>
+    <key name="window-list-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the window list</summary>
+    </key>
+    <key name="window-list-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the window list</summary>
+      <description>Only used when window-list-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Quick settings -->
+    <key name="quick-settings-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the quick settings</summary>
+    </key>
+    <key name="quick-settings-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the quick settings: static or dynamic</summary>
+    </key>
+    <key name="quick-settings-radius" type="i">
+      <range min="0" max="200"/>
+      <default>50</default>
+      <summary>Corner radius of the quick settings</summary>
+    </key>
+    <key name="quick-settings-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the quick settings (empty: the global values)</summary>
+    </key>
+    <key name="quick-settings-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the quick settings (empty: the wallpaper)</summary>
+    </key>
+    <key name="quick-settings-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the quick settings</summary>
+    </key>
+    <key name="quick-settings-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the quick settings</summary>
+      <description>Only used when quick-settings-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Calendar -->
+    <key name="calendar-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the calendar</summary>
+    </key>
+    <key name="calendar-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the calendar: static or dynamic</summary>
+    </key>
+    <key name="calendar-radius" type="i">
+      <range min="0" max="200"/>
+      <default>50</default>
+      <summary>Corner radius of the calendar</summary>
+    </key>
+    <key name="calendar-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the calendar (empty: the global values)</summary>
+    </key>
+    <key name="calendar-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the calendar (empty: the wallpaper)</summary>
+    </key>
+    <key name="calendar-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the calendar</summary>
+    </key>
+    <key name="calendar-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the calendar</summary>
+      <description>Only used when calendar-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Top bar menus -->
+    <key name="panel-menus-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the top bar menus</summary>
+    </key>
+    <key name="panel-menus-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the top bar menus: static or dynamic</summary>
+    </key>
+    <key name="panel-menus-radius" type="i">
+      <range min="0" max="200"/>
+      <default>24</default>
+      <summary>Corner radius of the top bar menus</summary>
+    </key>
+    <key name="panel-menus-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the top bar menus (empty: the global values)</summary>
+    </key>
+    <key name="panel-menus-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the top bar menus (empty: the wallpaper)</summary>
+    </key>
+    <key name="panel-menus-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the top bar menus</summary>
+    </key>
+    <key name="panel-menus-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the top bar menus</summary>
+      <description>Only used when panel-menus-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Other Shell menus -->
+    <key name="menus-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the other Shell menus</summary>
+    </key>
+    <key name="menus-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the other Shell menus: static or dynamic</summary>
+    </key>
+    <key name="menus-radius" type="i">
+      <range min="0" max="200"/>
+      <default>20</default>
+      <summary>Corner radius of the other Shell menus</summary>
+    </key>
+    <key name="menus-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the other Shell menus (empty: the global values)</summary>
+    </key>
+    <key name="menus-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the other Shell menus (empty: the wallpaper)</summary>
+    </key>
+    <key name="menus-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the other Shell menus</summary>
+    </key>
+    <key name="menus-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the other Shell menus</summary>
+      <description>Only used when menus-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Notification banners -->
+    <key name="notifications-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the notification banners</summary>
+    </key>
+    <key name="notifications-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the notification banners: static or dynamic</summary>
+    </key>
+    <key name="notifications-radius" type="i">
+      <range min="0" max="200"/>
+      <default>24</default>
+      <summary>Corner radius of the notification banners</summary>
+    </key>
+    <key name="notifications-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the notification banners (empty: the global values)</summary>
+    </key>
+    <key name="notifications-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the notification banners (empty: the wallpaper)</summary>
+    </key>
+    <key name="notifications-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the notification banners</summary>
+    </key>
+    <key name="notifications-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the notification banners</summary>
+      <description>Only used when notifications-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- On-screen displays -->
+    <key name="osd-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the on-screen displays</summary>
+    </key>
+    <key name="osd-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the on-screen displays: static or dynamic</summary>
+    </key>
+    <key name="osd-radius" type="i">
+      <range min="0" max="200"/>
+      <default>50</default>
+      <summary>Corner radius of the on-screen displays</summary>
+    </key>
+    <key name="osd-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the on-screen displays (empty: the global values)</summary>
+    </key>
+    <key name="osd-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the on-screen displays (empty: the wallpaper)</summary>
+    </key>
+    <key name="osd-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the on-screen displays</summary>
+    </key>
+    <key name="osd-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the on-screen displays</summary>
+      <description>Only used when osd-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Alt+Tab switchers -->
+    <key name="switchers-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the Alt+Tab switchers</summary>
+    </key>
+    <key name="switchers-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the Alt+Tab switchers: static or dynamic</summary>
+    </key>
+    <key name="switchers-radius" type="i">
+      <range min="0" max="200"/>
+      <default>32</default>
+      <summary>Corner radius of the Alt+Tab switchers</summary>
+    </key>
+    <key name="switchers-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the Alt+Tab switchers (empty: the global values)</summary>
+    </key>
+    <key name="switchers-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the Alt+Tab switchers (empty: the wallpaper)</summary>
+    </key>
+    <key name="switchers-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the Alt+Tab switchers</summary>
+    </key>
+    <key name="switchers-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the Alt+Tab switchers</summary>
+      <description>Only used when switchers-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Workspace switcher -->
+    <key name="workspace-switcher-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the workspace switcher</summary>
+    </key>
+    <key name="workspace-switcher-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the workspace switcher: static or dynamic</summary>
+    </key>
+    <key name="workspace-switcher-radius" type="i">
+      <range min="0" max="200"/>
+      <default>32</default>
+      <summary>Corner radius of the workspace switcher</summary>
+    </key>
+    <key name="workspace-switcher-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the workspace switcher (empty: the global values)</summary>
+    </key>
+    <key name="workspace-switcher-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the workspace switcher (empty: the wallpaper)</summary>
+    </key>
+    <key name="workspace-switcher-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the workspace switcher</summary>
+    </key>
+    <key name="workspace-switcher-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the workspace switcher</summary>
+      <description>Only used when workspace-switcher-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Dialogs -->
+    <key name="dialogs-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the dialogs</summary>
+    </key>
+    <key name="dialogs-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the dialogs: static or dynamic</summary>
+    </key>
+    <key name="dialogs-radius" type="i">
+      <range min="0" max="200"/>
+      <default>32</default>
+      <summary>Corner radius of the dialogs</summary>
+    </key>
+    <key name="dialogs-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the dialogs (empty: the global values)</summary>
+    </key>
+    <key name="dialogs-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the dialogs (empty: the wallpaper)</summary>
+    </key>
+    <key name="dialogs-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the dialogs</summary>
+    </key>
+    <key name="dialogs-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the dialogs</summary>
+      <description>Only used when dialogs-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Overview background -->
+    <key name="overview-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the Overview background</summary>
+    </key>
+    <key name="overview-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the Overview background: static or dynamic</summary>
+    </key>
+    <key name="overview-radius" type="i">
+      <range min="0" max="200"/>
+      <default>0</default>
+      <summary>Corner radius of the Overview background</summary>
+    </key>
+    <key name="overview-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the Overview background (empty: the global values)</summary>
+    </key>
+    <key name="overview-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the Overview background (empty: the wallpaper)</summary>
+    </key>
+    <key name="overview-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the Overview background</summary>
+    </key>
+    <key name="overview-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the Overview background</summary>
+      <description>Only used when overview-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- App folders -->
+    <key name="app-folders-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the app folders</summary>
+    </key>
+    <key name="app-folders-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the app folders: static or dynamic</summary>
+    </key>
+    <key name="app-folders-radius" type="i">
+      <range min="0" max="200"/>
+      <default>50</default>
+      <summary>Corner radius of the app folders</summary>
+    </key>
+    <key name="app-folders-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the app folders (empty: the global values)</summary>
+    </key>
+    <key name="app-folders-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the app folders (empty: the wallpaper)</summary>
+    </key>
+    <key name="app-folders-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the app folders</summary>
+    </key>
+    <key name="app-folders-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the app folders</summary>
+      <description>Only used when app-folders-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Lock screen -->
+    <key name="lockscreen-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the lock screen</summary>
+    </key>
+    <key name="lockscreen-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the lock screen: static or dynamic</summary>
+    </key>
+    <key name="lockscreen-radius" type="i">
+      <range min="0" max="200"/>
+      <default>0</default>
+      <summary>Corner radius of the lock screen</summary>
+    </key>
+    <key name="lockscreen-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the lock screen (empty: the global values)</summary>
+    </key>
+    <key name="lockscreen-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the lock screen (empty: the wallpaper)</summary>
+    </key>
+    <key name="lockscreen-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the lock screen</summary>
+    </key>
+    <key name="lockscreen-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the lock screen</summary>
+      <description>Only used when lockscreen-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Screenshot UI -->
+    <key name="screenshot-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the screenshot UI</summary>
+    </key>
+    <key name="screenshot-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the screenshot UI: static or dynamic</summary>
+    </key>
+    <key name="screenshot-radius" type="i">
+      <range min="0" max="200"/>
+      <default>32</default>
+      <summary>Corner radius of the screenshot UI</summary>
+    </key>
+    <key name="screenshot-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the screenshot UI (empty: the global values)</summary>
+    </key>
+    <key name="screenshot-image" type="s">
+      <default>''</default>
+      <summary>Picture used as the background of the screenshot UI (empty: the wallpaper)</summary>
+    </key>
+    <key name="screenshot-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the screenshot UI</summary>
+    </key>
+    <key name="screenshot-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the screenshot UI</summary>
+      <description>Only used when screenshot-custom is true. Missing keys fall back to the preset or the global values.</description>
     </key>
   </schema>
 </schemalist>

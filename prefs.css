@@ -14,3 +14,9 @@
     background-color: var(--card-bg-color);
     box-shadow: 0 0 0 3px alpha(#6cb8f0, 0.12);
 }
+
+/* Section labels inside the "custom style" and preset rows. */
+.aero-section {
+    margin: 12px 12px 4px;
+    opacity: 0.75;
+}

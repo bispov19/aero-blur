@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:48-0300\n"
+"POT-Creation-Date: 2026-12-03 16:59-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,38 +16,6 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-
-#: prefs.js:30
-msgid "Light, static frosted glass for GNOME Shell."
-msgstr ""
-
-#: prefs.js:37
-msgid "Web Developer · Author and maintainer"
-msgstr ""
-
-#: prefs.js:39
-msgid "Static blur on the top bar"
-msgstr ""
-
-#: prefs.js:40
-msgid "Blurred once and kept in a cache"
-msgstr ""
-
-#: prefs.js:41
-msgid "No timers and no redraw every frame"
-msgstr ""
-
-#: prefs.js:42
-msgid "Brightness, noise, tint and opacity"
-msgstr ""
-
-#: prefs.js:43
-msgid "Global or per-element style"
-msgstr ""
-
-#: prefs.js:44
-msgid "Multiple monitors and fractional scaling"
-msgstr ""
 
 #: prefs/aboutPage.js:59
 #, javascript-format
@@ -88,32 +56,188 @@ msgid ""
 "are original."
 msgstr ""
 
-#: prefs/elementsPage.js:19
-msgid "Blur"
-msgstr ""
-
-#: prefs/elementsPage.js:24
-msgid "Custom style"
-msgstr ""
-
-#: prefs/elementsPage.js:25
-msgid "Off: uses the values of the General page"
-msgstr ""
-
-#: prefs/elementsPage.js:38
-msgid "Copy the General values"
-msgstr ""
-
-#: prefs/elementsPage.js:57
-msgid "Elements"
-msgstr ""
-
-#: prefs/elementsPage.js:64
+#: prefs/elementsPage.js:20
 msgid "Top bar"
 msgstr ""
 
-#: prefs/elementsPage.js:65
-msgid "The bar at the top of the primary monitor."
+#: prefs/elementsPage.js:20
+msgid "Also the bars of Dash to Panel"
+msgstr ""
+
+#: prefs/elementsPage.js:21
+msgid "Dash and docks"
+msgstr ""
+
+#: prefs/elementsPage.js:21
+msgid "The Overview dash and docks such as Dash to Dock"
+msgstr ""
+
+#: prefs/elementsPage.js:22
+msgid "Window list"
+msgstr ""
+
+#: prefs/elementsPage.js:22
+msgid "The bottom bar of GNOME’s Window List extension"
+msgstr ""
+
+#: prefs/elementsPage.js:23
+msgid "Quick settings"
+msgstr ""
+
+#: prefs/elementsPage.js:24
+msgid "Calendar"
+msgstr ""
+
+#: prefs/elementsPage.js:24
+msgid "The date and notifications menu"
+msgstr ""
+
+#: prefs/elementsPage.js:25
+msgid "Top bar menus"
+msgstr ""
+
+#: prefs/elementsPage.js:25
+msgid "Other menus opened from the top bar"
+msgstr ""
+
+#: prefs/elementsPage.js:26
+msgid "Other Shell menus"
+msgstr ""
+
+#: prefs/elementsPage.js:26
+msgid "For example the right-click menus of the dash and the desktop"
+msgstr ""
+
+#: prefs/elementsPage.js:27
+msgid "Notification banners"
+msgstr ""
+
+#: prefs/elementsPage.js:28
+msgid "On-screen displays"
+msgstr ""
+
+#: prefs/elementsPage.js:28
+msgid "Volume, brightness and similar"
+msgstr ""
+
+#: prefs/elementsPage.js:29
+msgid "Alt+Tab switchers"
+msgstr ""
+
+#: prefs/elementsPage.js:29
+msgid "Applications and windows switchers"
+msgstr ""
+
+#: prefs/elementsPage.js:30
+msgid "Workspace switcher"
+msgstr ""
+
+#: prefs/elementsPage.js:31
+msgid "Dialogs"
+msgstr ""
+
+#: prefs/elementsPage.js:31
+msgid "Shell dialogs, such as log out and passwords"
+msgstr ""
+
+#: prefs/elementsPage.js:32
+msgid "Overview background"
+msgstr ""
+
+#: prefs/elementsPage.js:33
+msgid "App folders"
+msgstr ""
+
+#: prefs/elementsPage.js:34
+msgid "Lock screen"
+msgstr ""
+
+#: prefs/elementsPage.js:35
+msgid "Screenshot tool"
+msgstr ""
+
+#: prefs/elementsPage.js:41
+msgid "Bars and docks"
+msgstr ""
+
+#: prefs/elementsPage.js:42
+msgid "Popups"
+msgstr ""
+
+#: prefs/elementsPage.js:42
+msgid "They get glass when they open; a closed popup costs nothing."
+msgstr ""
+
+#: prefs/elementsPage.js:43
+msgid "Screens"
+msgstr ""
+
+#: prefs/elementsPage.js:49
+msgid "Mode"
+msgstr ""
+
+#: prefs/elementsPage.js:50
+msgid "Static (light)"
+msgstr ""
+
+#: prefs/elementsPage.js:50
+msgid "Dynamic"
+msgstr ""
+
+#: prefs/elementsPage.js:54
+msgid "Follows what is behind. Uses more GPU while things behind change."
+msgstr ""
+
+#: prefs/elementsPage.js:55
+msgid "The blurred wallpaper, made once and cached."
+msgstr ""
+
+#: prefs/elementsPage.js:68
+msgid "Corner radius"
+msgstr ""
+
+#: prefs/elementsPage.js:76
+msgid "Preset"
+msgstr ""
+
+#: prefs/elementsPage.js:83
+msgid "Global values"
+msgstr ""
+
+#: prefs/elementsPage.js:101
+msgid "Background picture"
+msgstr ""
+
+#: prefs/elementsPage.js:104
+msgid "None: the wallpaper is used"
+msgstr ""
+
+#: prefs/elementsPage.js:108 prefs/elementsPage.js:121
+msgid "Choose a picture"
+msgstr ""
+
+#: prefs/elementsPage.js:110
+msgid "Use the wallpaper"
+msgstr ""
+
+#: prefs/elementsPage.js:117
+msgid "Pictures"
+msgstr ""
+
+#: prefs/elementsPage.js:141
+msgid "Custom style"
+msgstr ""
+
+#: prefs/elementsPage.js:142
+msgid "Off: uses the preset or the global values"
+msgstr ""
+
+#: prefs/elementsPage.js:156
+msgid "Copy the global values"
+msgstr ""
+
+#: prefs/elementsPage.js:191
+msgid "Elements"
 msgstr ""
 
 #: prefs/generalPage.js:16
@@ -122,11 +246,11 @@ msgstr ""
 
 #: prefs/generalPage.js:17
 msgid ""
-"Every Aero Blur setting, including the custom style of each element, goes "
-"back to its default value."
+"Every Aero Blur setting goes back to its default value, including each "
+"element, the custom styles and the presets."
 msgstr ""
 
-#: prefs/generalPage.js:21
+#: prefs/generalPage.js:21 prefs/presetsPage.js:37
 msgid "Cancel"
 msgstr ""
 
@@ -138,53 +262,202 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: prefs/generalPage.js:47
-msgid "Glass"
-msgstr ""
-
-#: prefs/generalPage.js:48
+#: prefs/generalPage.js:51
 msgid ""
-"Used by every element that does not have its own style. The blur is made "
-"once and kept in a cache; it is only made again when the wallpaper, a "
-"monitor, the scale or a setting changes."
+"Used by every element without a preset or a custom style. In the static mode "
+"the blur is made once and kept in a cache; it is only made again when the "
+"wallpaper, a monitor, the scale or a setting changes."
 msgstr ""
 
-#: prefs/generalPage.js:60
+#: prefs/generalPage.js:56
 msgid "Restore defaults"
 msgstr ""
 
-#: prefs/widgets.js:135
+#: prefs.js:32
+msgid ""
+"Frosted glass for GNOME Shell: static and light by default, dynamic and "
+"liquid when you want."
+msgstr ""
+
+#: prefs.js:39
+msgid "Web Developer · Author and maintainer"
+msgstr ""
+
+#: prefs.js:41
+msgid "Top bar, dash, docks and window list"
+msgstr ""
+
+#: prefs.js:42
+msgid "Popups, notifications, OSD, switchers and dialogs"
+msgstr ""
+
+#: prefs.js:43
+msgid "Overview, app folders, lock screen and screenshot tool"
+msgstr ""
+
+#: prefs.js:44
+msgid "Static (cached) and dynamic modes"
+msgstr ""
+
+#: prefs.js:45
+msgid "Rounded corners without leaks in both modes"
+msgstr ""
+
+#: prefs.js:46
+msgid "Liquid glass, pixelation, noise, tint and shadow"
+msgstr ""
+
+#: prefs.js:47
+msgid "Presets and per-element styles"
+msgstr ""
+
+#: prefs.js:48
+msgid "Dash to Dock and Dash to Panel"
+msgstr ""
+
+#: prefs/presetsPage.js:32
+#, javascript-format
+msgid "Delete “%s”?"
+msgstr ""
+
+#: prefs/presetsPage.js:33
+msgid "Elements that use it go back to the global values."
+msgstr ""
+
+#: prefs/presetsPage.js:38 prefs/presetsPage.js:81
+msgid "Delete"
+msgstr ""
+
+#: prefs/presetsPage.js:55
+msgid "Name"
+msgstr ""
+
+#: prefs/presetsPage.js:78
+msgid "Duplicate"
+msgstr ""
+
+#: prefs/presetsPage.js:95
+#, javascript-format
+msgid "%s (copy)"
+msgstr ""
+
+#: prefs/presetsPage.js:113 prefs/presetsPage.js:118
+msgid "Presets"
+msgstr ""
+
+#: prefs/presetsPage.js:119
+msgid ""
+"A preset is a named style. Pick one for any element on the Elements page."
+msgstr ""
+
+#: prefs/presetsPage.js:122
+msgid "New preset from the global values"
+msgstr ""
+
+#: prefs/presetsPage.js:129
+msgid "My preset"
+msgstr ""
+
+#: prefs/presetsPage.js:152
+msgid "No presets yet"
+msgstr ""
+
+#: prefs/presetsPage.js:153
+msgid "Create one from the global values, then change it here."
+msgstr ""
+
+#: prefs/widgets.js:174
+msgid "Glass"
+msgstr ""
+
+#: prefs/widgets.js:175
 msgid "Blur intensity"
 msgstr ""
 
-#: prefs/widgets.js:140
+#: prefs/widgets.js:177
 msgid "Brightness"
 msgstr ""
 
-#: prefs/widgets.js:141
-msgid "Of the blurred wallpaper"
+#: prefs/widgets.js:177
+msgid "Of the blurred background"
 msgstr ""
 
-#: prefs/widgets.js:146
+#: prefs/widgets.js:181
 msgid "Noise"
 msgstr ""
 
-#: prefs/widgets.js:147
+#: prefs/widgets.js:181
 msgid "A fine grain that avoids color banding"
 msgstr ""
 
-#: prefs/widgets.js:152
+#: prefs/widgets.js:184
 msgid "Tint color"
 msgstr ""
 
-#: prefs/widgets.js:156
+#: prefs/widgets.js:186
 msgid "Tint strength"
 msgstr ""
 
-#: prefs/widgets.js:161
+#: prefs/widgets.js:190
 msgid "Glass opacity"
 msgstr ""
 
-#: prefs/widgets.js:162
-msgid "Lower values let more of the sharp wallpaper show through"
+#: prefs/widgets.js:191
+msgid "Lower values let more of what is behind show through sharp"
+msgstr ""
+
+#: prefs/widgets.js:195
+msgid "Pixelation"
+msgstr ""
+
+#: prefs/widgets.js:195
+msgid "Size of the pixels; 0 turns it off"
+msgstr ""
+
+#: prefs/widgets.js:199 prefs/widgets.js:201
+msgid "Liquid glass"
+msgstr ""
+
+#: prefs/widgets.js:202
+msgid "Refraction at the edges and a specular rim. Uses more GPU."
+msgstr ""
+
+#: prefs/widgets.js:206
+msgid "Intensity"
+msgstr ""
+
+#: prefs/widgets.js:210
+msgid "Border"
+msgstr ""
+
+#: prefs/widgets.js:211
+msgid "Thin light border"
+msgstr ""
+
+#: prefs/widgets.js:212
+msgid "Border color"
+msgstr ""
+
+#: prefs/widgets.js:214 prefs/widgets.js:216
+msgid "Shadow"
+msgstr ""
+
+#: prefs/widgets.js:216
+msgid "Only on floating glass, such as popups and the dash"
+msgstr ""
+
+#: prefs/widgets.js:219
+msgid "Softness"
+msgstr ""
+
+#: prefs/widgets.js:220
+msgid "Spread"
+msgstr ""
+
+#: prefs/widgets.js:221
+msgid "Vertical offset"
+msgstr ""
+
+#: prefs/widgets.js:222
+msgid "Shadow color"
 msgstr ""

@@ -9,12 +9,12 @@ import Adw from 'gi://Adw';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {GlobalStore, addStyleRows} from './widgets.js';
+import {GlobalStore, addStyleGroups} from './widgets.js';
 
 function confirmReset(window, settings) {
     const dialog = new Adw.AlertDialog({
         heading: _('Restore defaults?'),
-        body: _('Every Aero Blur setting, including the custom style of each element, goes back to its default value.'),
+        body: _('Every Aero Blur setting goes back to its default value, including each element, the custom styles and the presets.'),
         close_response: 'cancel',
         default_response: 'cancel',
     });
@@ -43,17 +43,13 @@ export function buildGeneralPage({window, settings, cleanups}) {
         icon_name: 'preferences-system-symbolic',
     });
 
-    const glass = new Adw.PreferencesGroup({
-        title: _('Glass'),
-        description: _('Used by every element that does not have its own style. The blur is made once and kept in a cache; it is only made again when the wallpaper, a monitor, the scale or a setting changes.'),
-    });
-    addStyleRows({
-        add: row => glass.add(row),
+    addStyleGroups({
+        page,
         store: new GlobalStore(settings),
         settings,
         cleanups,
+        description: _('Used by every element without a preset or a custom style. In the static mode the blur is made once and kept in a cache; it is only made again when the wallpaper, a monitor, the scale or a setting changes.'),
     });
-    page.add(glass);
 
     const restore = new Adw.PreferencesGroup();
     const button = new Adw.ButtonRow({

@@ -25,7 +25,7 @@ done
 if grep -nE "imports\.(lang|mainloop|byteArray)|\beval\(|new Function\(" extension.js prefs.js lib prefs -r; then
     fail "old or forbidden API"
 fi
-if grep -nE "gi://(Gtk|Adw|Gdk)" extension.js lib -r; then
+if grep -nE "gi://(Gtk|Adw|Gdk)['?]" extension.js lib -r; then
     fail "GTK imported in the Shell process"
 fi
 if grep -nE "gi://(St|Clutter|Meta|Shell)|ui/main.js" prefs.js prefs -r; then

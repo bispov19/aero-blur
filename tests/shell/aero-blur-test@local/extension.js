@@ -4,27 +4,46 @@
 //
 // tests/shell/aero-blur-test@local — runs inside a headless GNOME Shell
 // started by scripts/test-shell.sh, checks Aero Blur from the inside, prints
-// "AEROTEST PASS|FAIL ..." lines and quits the Shell. Not part of the package.
+// "AEROTEST PASS|FAIL|INFO ..." lines and quits the Shell. Not packaged.
+//
+// AERO_TEST_OUT: also save screenshots there.
+// AERO_TEST_PERF: run the performance scenes instead (scripts/perf.sh).
 
+import Clutter from 'gi://Clutter';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as AltTab from 'resource:///org/gnome/shell/ui/altTab.js';
+import * as AppDisplay from 'resource:///org/gnome/shell/ui/appDisplay.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as WorkspaceSwitcherPopup from 'resource:///org/gnome/shell/ui/workspaceSwitcherPopup.js';
 
-const UUID = 'aero-blur@bispov19';
+import {runCompat} from './compat.js';
+import {runPerf} from './perf.js';
 
-const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+export const UUID = 'aero-blur@bispov19';
+export const EFFECT = 'aero-blur-glass';
+
+export const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
     resolve();
     return GLib.SOURCE_REMOVE;
 }));
 
-function report(ok, text) {
+export function report(ok, text) {
     console.log(`AEROTEST ${ok ? 'PASS' : 'FAIL'} ${text}`);
 }
 
-function findAll(root, predicate, found = []) {
+export function info(text) {
+    console.log(`AEROTEST INFO ${text}`);
+}
+
+export function findAll(root, predicate, found = []) {
     if (predicate(root))
         found.push(root);
     for (const child of root.get_children())
@@ -32,14 +51,26 @@ function findAll(root, predicate, found = []) {
     return found;
 }
 
-const aeroActors = () => findAll(global.stage, a => (a.name ?? '').startsWith('aero-blur'));
-const panelLayer = () => Main.layoutManager.uiGroup.get_children().find(a => a.name === 'aero-blur-panel');
+const glassed = () => findAll(global.stage, a => Boolean(a.get_effect(EFFECT)));
+export const hasGlass = actor => Boolean(actor?.get_effect(EFFECT));
 
-const named = name => findAll(global.stage, a => a.name === name)[0] ?? null;
-const blurOf = () => named('aero-blur-panel-glass-wallpaper')?.get_effect('aero-blur-static') ?? null;
-const glass = () => named('aero-blur-panel-glass');
+export async function waitFor(check, timeout = 3000) {
+    for (let waited = 0; waited < timeout; waited += 100) {
+        try {
+            if (check())
+                return true;
+        } catch {
+        }
+        await sleep(100);
+    }
+    try {
+        return Boolean(check());
+    } catch {
+        return false;
+    }
+}
 
-function saveArea(file, x, y, width, height) {
+export function saveArea(file, x, y, width, height) {
     return new Promise((resolve, reject) => {
         const stream = Gio.File.new_for_path(file).replace(null, false,
             Gio.FileCreateFlags.REPLACE_DESTINATION, null);
@@ -55,125 +86,271 @@ function saveArea(file, x, y, width, height) {
     });
 }
 
-async function waitFor(check, timeout = 3000) {
-    for (let waited = 0; waited < timeout; waited += 100) {
-        if (check())
-            return true;
-        await sleep(100);
+export async function startWindow(...args) {
+    const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
+    launcher.spawnv(['gjs', '-m', GLib.getenv('AERO_TEST_WINDOW'), ...args]);
+    return waitFor(() => global.display.list_all_windows().length > 0, 15000);
+}
+
+// Captures the whole primary monitor, like GNOME's screenshot tool does, then
+// crops: a whole-screen capture is what dynamic glass can read from.
+// The test Shell talks to this machine's NetworkManager: hide the network
+// name so no personal data ends up in published pictures.
+function hidePersonalData() {
+    for (const toggle of findAll(global.stage, a => 'subtitle' in a && 'title' in a)) {
+        if (/wi-?fi|wireless|sem fio|rede/i.test(toggle.title ?? '') && toggle.subtitle)
+            toggle.subtitle = 'Home';
     }
-    return check();
+}
+
+export async function shoot(out, name, rect) {
+    if (!out)
+        return;
+    hidePersonalData();
+    const monitor = Main.layoutManager.primaryMonitor;
+    await sleep(700);
+    const file = `${out}/${name}.png`;
+    await saveArea(file, monitor.x, monitor.y, monitor.width, monitor.height);
+    if (!rect || !rect.every(Number.isFinite) || rect[2] < 1 || rect[3] < 1)
+        return;
+    const [x, y, w, h] = rect.map(Math.round);
+    const full = GdkPixbuf.Pixbuf.new_from_file(file);
+    full.savev(`${out}/${name}-full.png`, 'png', [], []);
+    // The capture is in physical pixels; the rectangle is in logical ones.
+    const k = full.width / monitor.width;
+    const cx = Math.max(0, Math.round((x - monitor.x) * k));
+    const cy = Math.max(0, Math.round((y - monitor.y) * k));
+    full.new_subpixbuf(cx, cy, Math.min(Math.round(w * k), full.width - cx),
+        Math.min(Math.round(h * k), full.height - cy)).savev(file, 'png', [], []);
+}
+
+export function rectOf(actor, margin = 90) {
+    const ext = actor.get_transformed_extents();
+    const monitor = Main.layoutManager.primaryMonitor;
+    const x = Math.max(monitor.x, ext.get_x() - margin);
+    const y = Math.max(monitor.y, ext.get_y() - margin);
+    const x2 = Math.min(monitor.x + monitor.width, ext.get_x() + ext.get_width() + margin);
+    const y2 = Math.min(monitor.y + monitor.height, ext.get_y() + ext.get_height() + margin * 1.6);
+    return [x, y, x2 - x, y2 - y];
 }
 
 async function run(settings) {
     const out = GLib.getenv('AERO_TEST_OUT');
-    const panelBox = Main.layoutManager.panelBox;
+    const quickSettings = Main.panel.statusArea.quickSettings.menu;
+    const dateMenu = Main.panel.statusArea.dateMenu.menu;
 
-    // 0. The Shell starts in the Overview: the glass waits there, then fades in.
-    report(!glass()?.visible || glass()?.opacity === 0, 'the top bar glass is hidden in the Overview');
+    // --- Top bar and Overview at startup (the Shell starts in the Overview).
+    report(hasGlass(Main.panel), 'the top bar has glass');
+    report(Main.panel.get_effect(EFFECT)?.enabled === false, 'the top bar glass steps aside in the Overview');
+    const overviewGlass = findAll(Main.layoutManager.overviewGroup, a => a.name === 'aero-blur-overview');
+    report(overviewGlass.length === Main.layoutManager.monitors.length && overviewGlass.every(hasGlass),
+        'the Overview has one glass background per monitor');
+    report(hasGlass(Main.overview.dash._background), 'the dash has glass');
+    await shoot(out, 'overview');
+
     Main.overview.hide();
-    report(await waitFor(() => glass()?.visible && glass()?.opacity === 255),
-        'the top bar glass fades in after leaving the Overview');
+    report(await waitFor(() => !Main.overview.visible && Main.panel.get_effect(EFFECT).enabled),
+        'the top bar glass comes back after the Overview');
+    report(Main.panel.get_theme_node().get_background_color().alpha === 0, 'the top bar drops its own background');
 
-    // 1. The glass exists, right below the top bar, with a static blur.
-    let layer = panelLayer();
-    report(Boolean(layer), 'the top bar glass exists');
-    const siblings = Main.layoutManager.uiGroup.get_children();
-    report(siblings.indexOf(layer) === siblings.indexOf(panelBox) - 1,
-        'the glass sits right below the top bar');
-    report(Main.panel.has_style_class_name('aero-blur-panel'), 'the top bar gets the transparent style');
-    const blur = blurOf();
-    report(blur instanceof Shell.BlurEffect && blur.mode === Shell.BlurMode.ACTOR,
-        'the blur is a Shell.BlurEffect in ACTOR mode (cached, static)');
-    report(blur?.radius === settings.get_int('blur-radius'), 'the blur uses the global intensity');
+    report(await startWindow(), 'a test window opened');
+    await sleep(1500);
+    await shoot(out, 'desktop');
 
+    // --- Quick settings, static.
+    quickSettings.open();
+    report(await waitFor(() => hasGlass(quickSettings.box)), 'quick settings get glass when opened');
+
+    await shoot(out, 'quick-settings-static', rectOf(quickSettings.box));
+
+    // Dynamic: the box pointer must stop drawing offscreen while dynamic.
+    const pointer = quickSettings._boxPointer;
+    settings.set_string('quick-settings-mode', 'dynamic');
+    report(await waitFor(() => pointer.get_offscreen_redirect() === 0 &&
+        quickSettings.box.get_effect(EFFECT).mode === 'dynamic'), 'dynamic mode applies to quick settings');
+    await shoot(out, 'quick-settings-dynamic', rectOf(quickSettings.box));
+    quickSettings.box.queue_redraw();
+    report(await waitFor(() => quickSettings.box.get_effect(EFFECT).lastPath === 'dynamic'),
+        'the dynamic glass reads the screen behind it (also in screenshots)');
+    settings.set_boolean('liquid-glass', true);
+    settings.set_double('liquid-intensity', 1.0);
+    await shoot(out, 'quick-settings-liquid', rectOf(quickSettings.box));
+    settings.set_string('quick-settings-mode', 'static');
+    report(await waitFor(() => pointer.get_offscreen_redirect() === Clutter.OffscreenRedirect.ALWAYS),
+        'back to static: the original offscreen drawing is restored');
+    await shoot(out, 'quick-settings-static-liquid', rectOf(quickSettings.box));
+    settings.set_int('pixelate', 8);
+    await shoot(out, 'quick-settings-pixelate', rectOf(quickSettings.box));
+    settings.reset('pixelate');
+    settings.reset('liquid-glass');
+    settings.reset('liquid-intensity');
+    quickSettings.close();
+    await sleep(400);
+
+    // --- Calendar and a top bar menu.
+    dateMenu.open();
+    report(await waitFor(() => hasGlass(dateMenu.box)), 'the calendar gets glass');
+    await shoot(out, 'calendar', rectOf(dateMenu.box));
+    dateMenu.close();
+    await sleep(300);
+
+    const menu = new PopupMenu.PopupMenu(Main.panel.statusArea.activities ?? Main.panel, 0.5, St.Side.TOP);
+    menu.addMenuItem(new PopupMenu.PopupMenuItem('Aero Blur'));
+    menu.addMenuItem(new PopupMenu.PopupMenuItem('Glass menu'));
+    Main.uiGroup.add_child(menu.actor);
+    menu.open();
+    report(await waitFor(() => hasGlass(menu.box)), 'a top bar menu gets glass');
+    menu.close();
+    menu.destroy();
+
+    // --- Notification banner.
+    Main.notify('Aero Blur', 'A notification with glass');
+    report(await waitFor(() => Main.messageTray._bannerBin.get_children().some(hasGlass), 5000),
+        'notification banners get glass');
+    await shoot(out, 'notification', rectOf(Main.messageTray._bannerBin));
+
+    // --- On-screen display.
+    Main.osdWindowManager.showAll(new Gio.ThemedIcon({name: 'audio-volume-high-symbolic'}), 'Volume', 0.6, 1);
+    report(await waitFor(() => Main.osdWindowManager._osdWindows.some(w => hasGlass(w._hbox))),
+        'on-screen displays get glass');
+    await shoot(out, 'osd', rectOf(Main.osdWindowManager._osdWindows[0]._hbox));
+
+    // --- Alt+Tab switcher.
+    const switcher = new AltTab.WindowSwitcherPopup();
+    const shown = switcher.show(false, 'switch-windows', 0);
+    report(shown && await waitFor(() => hasGlass(switcher._switcherList)), 'the Alt+Tab switcher gets glass');
+    await sleep(400);
+    if (shown)
+        await shoot(out, 'switcher', rectOf(switcher._switcherList));
+    switcher._finish?.(global.get_current_time());
+    await sleep(300);
+
+    // --- Workspace switcher.
+    const wsPopup = new WorkspaceSwitcherPopup.WorkspaceSwitcherPopup();
+    wsPopup.display(0);
+    report(await waitFor(() => wsPopup.get_children().some(p => hasGlass(p._list))),
+        'the workspace switcher gets glass');
+    wsPopup.destroy();
+
+    // --- Dialog.
+    const dialog = new ModalDialog.ModalDialog();
+    dialog.contentLayout.add_child(new St.Label({text: 'Aero Blur dialog', style: 'font-size: 20pt; padding: 24px;'}));
+    dialog.setButtons([{label: 'OK', action: () => dialog.close()}]);
+    dialog.open();
+    report(await waitFor(() => hasGlass(dialog.dialogLayout._dialog)), 'dialogs get glass');
+    await shoot(out, 'dialog', rectOf(dialog.dialogLayout._dialog));
+    dialog.close();
     await sleep(500);
-    const [lx, ly] = layer.get_transformed_position();
-    const [px, py] = panelBox.get_transformed_position();
-    report(lx === px && ly === py && layer.width === panelBox.width && layer.height === panelBox.height,
-        `the glass covers the top bar (${layer.width}x${layer.height} at ${lx},${ly})`);
 
-    // 2. The wallpaper copy lines up with the monitor.
-    const wallpaper = named('aero-blur-panel-glass-wallpaper');
-    const monitor = Main.layoutManager.primaryMonitor;
-    const [wx, wy] = wallpaper.get_transformed_position();
-    report(wx === monitor.x && wy === monitor.y && wallpaper.width === monitor.width,
-        'the blurred wallpaper lines up with the real one');
+    // --- Screenshot UI.
+    Main.screenshotUI.open();
+    report(await waitFor(() => hasGlass(Main.screenshotUI._panel), 4000), 'the screenshot UI gets glass');
+    await sleep(800);
+    Main.screenshotUI.close(true);
+    await sleep(400);
 
-    if (out) {
-        await sleep(1500);
-        await saveArea(`${out}/full.png`, monitor.x, monitor.y, monitor.width, monitor.height);
-        await saveArea(`${out}/closeup.png`, monitor.x + monitor.width - 760, monitor.y, 760, 300);
-        console.log(`AEROTEST INFO screenshots saved in ${out}`);
+    // --- App folder.
+    Main.overview.showApps();
+    await waitFor(() => Main.overview.visible, 3000);
+    await sleep(1200);
+    const folder = findAll(Main.layoutManager.overviewGroup, a => a instanceof AppDisplay.FolderIcon)[0];
+    if (folder) {
+        folder.open();
+        report(await waitFor(() => hasGlass(folder._dialog?._viewBox), 3000), 'app folders get glass');
+        await shoot(out, 'app-folder');
+        folder._dialog.popdown();
+    } else {
+        info('no app folder in this test session; skipped');
     }
+    Main.overview.hide();
+    await waitFor(() => !Main.overview.visible, 3000);
 
-    const tiles = named('aero-blur-panel-glass-noise')?.get_children() ?? [];
-    const covered = tiles.reduce((max, t) => Math.max(max, t.x + t.width), 0);
-    report(covered >= monitor.width, `the grain covers the whole width (${tiles.length} tiles)`);
+    // --- Window list (GNOME's own extension).
+    Main.extensionManager.enableExtension('window-list@gnome-shell-extensions.gcampax.github.com');
+    report(await waitFor(() => Main.layoutManager.uiGroup.get_children()
+        .some(a => a.has_style_class_name?.('bottom-panel') && hasGlass(a)), 5000), 'the window list gets glass');
+    await shoot(out, 'window-list');
+    Main.extensionManager.disableExtension('window-list@gnome-shell-extensions.gcampax.github.com');
 
-    // 3. Settings apply in place.
-    settings.set_int('blur-radius', 12);
-    report(await waitFor(() => blurOf()?.radius === 12), 'changing the intensity updates the blur');
-    settings.set_value('panel-style', new GLib.Variant('a{sv}', {'blur-radius': new GLib.Variant('i', 77)}));
+    // --- Per-element settings.
+    settings.set_int('panel-radius', 12);
+    report(await waitFor(() => Main.panel.get_effect(EFFECT)._options.radius === 12), 'per-element radius applies');
+    settings.reset('panel-radius');
+    settings.set_string('presets', JSON.stringify([{id: 'p1', name: 'Test', style: {'blur-radius': 7}}]));
+    settings.set_string('panel-preset', 'p1');
+    report(await waitFor(() => Main.panel.get_effect(EFFECT)._style['blur-radius'] === 7), 'a preset applies to an element');
     settings.set_boolean('panel-custom', true);
-    report(await waitFor(() => blurOf()?.radius === 77), 'the top bar custom style overrides the global one');
-    settings.set_boolean('panel-custom', false);
-    report(await waitFor(() => blurOf()?.radius === 12), 'turning the custom style off goes back to global');
-    settings.set_double('brightness', 0.4);
-    report(await waitFor(() => Math.abs(blurOf()?.brightness - 0.4) < 0.01), 'brightness applies');
-    const noise = () => named('aero-blur-panel-glass-noise');
-    settings.set_double('noise', 0.2);
-    report(await waitFor(() => noise()?.visible && noise()?.opacity === 51), 'noise strength applies');
-    settings.set_double('noise', 0);
-    report(await waitFor(() => noise()?.visible === false), 'noise 0 hides the grain layer');
+    settings.set_value('panel-style', new GLib.Variant('a{sv}', {'blur-radius': new GLib.Variant('i', 66)}));
+    report(await waitFor(() => Main.panel.get_effect(EFFECT)._style['blur-radius'] === 66), 'custom values override the preset');
+    settings.set_string('panel-image', '/nonexistent/picture.png');
     settings.set_string('tint-color', 'not a color');
-    report(await waitFor(() => Boolean(panelLayer())), 'an invalid color does not break the glass');
+    await sleep(500);
+    report(hasGlass(Main.panel), 'bad values do not break the glass');
     for (const key of settings.settings_schema.list_keys())
         settings.reset(key);
 
-    // 4. Switching the element off creates and keeps nothing.
     settings.set_boolean('panel-enabled', false);
-    report(await waitFor(() => aeroActors().length === 0 && !Main.panel.has_style_class_name('aero-blur-panel')),
-        'top bar off: no actors and the original style is back');
+    report(await waitFor(() => !hasGlass(Main.panel) && !Main.panel.has_style_class_name('aero-blur-glass')),
+        'switching the top bar off restores it');
     settings.set_boolean('panel-enabled', true);
-    report(await waitFor(() => Boolean(panelLayer())), 'top bar on again: the glass is back');
+    report(await waitFor(() => hasGlass(Main.panel)), 'switching it on again brings the glass back');
 
-    Main.overview.show();
-    report(await waitFor(() => glass()?.visible === false), 'opening the Overview hides the glass');
-    Main.overview.hide();
-    report(await waitFor(() => glass()?.visible && glass()?.opacity === 255), 'closing the Overview shows it again');
+    // --- Lock screen.
+    Main.screenShield.lock(false);
+    const lockGlass = () => Main.screenShield._dialog?._backgroundGroup?.get_children().every(
+        b => hasGlass(b) && b.get_effect('blur')?.enabled === false);
+    report(await waitFor(lockGlass, 6000), 'the lock screen uses the glass');
+    // Locking starts with the screen blanked; wake it up like a key press.
+    Main.screenShield._wakeUpScreen?.();
+    await sleep(1200);
+    report(await waitFor(() => Main.screenShield._dialog._backgroundGroup.get_children()
+        .every(b => b.get_effect(EFFECT).lastPath === 'static'), 3000), 'the lock screen glass is drawn');
+    await shoot(out, 'lockscreen');
+    Main.screenShield.deactivate(false);
+    await waitFor(() => !Main.screenShield.locked, 5000);
+    await sleep(500);
 
-    // Another extension moving the bar: the wallpaper copy follows.
-    const oldY = panelBox.y;
-    panelBox.y = monitor.y + monitor.height - panelBox.height;
-    await sleep(300);
-    const [, wy2] = named('aero-blur-panel-glass-wallpaper').get_transformed_position();
-    report(wy2 === monitor.y, 'the wallpaper stays lined up when the bar moves to the bottom');
-    panelBox.y = oldY;
-    await sleep(200);
-
-    // 5. A monitor change rebuilds the glass, still lined up.
+    // --- Monitors change.
     Main.layoutManager.emit('monitors-changed');
-    await sleep(300);
-    report(aeroActors().filter(a => a.name === 'aero-blur-panel').length === 1,
-        'after monitors-changed there is exactly one glass');
+    await sleep(500);
+    report(findAll(Main.layoutManager.overviewGroup, a => a.name === 'aero-blur-overview').length ===
+        Main.layoutManager.monitors.length, 'monitors-changed rebuilds the Overview glass once');
 
-    // 6. disable() leaves nothing behind; enable() brings everything back.
+    // --- disable() leaves nothing behind.
     Main.extensionManager.disableExtension(UUID);
-    report(await waitFor(() => aeroActors().length === 0 && !Main.panel.has_style_class_name('aero-blur-panel')),
-        'disable() removes every actor, effect and style');
+    await sleep(300);
+    report(glassed().length === 0, 'disable() removes every glass effect');
+    report(findAll(global.stage, a => (a.name ?? '').startsWith('aero-blur')).length === 0,
+        'disable() removes every actor');
+    report(!Main.panel.has_style_class_name('aero-blur-glass') &&
+        Main.panel.get_theme_node().get_background_color().alpha > 0, 'disable() restores the top bar style');
+    report(Main.panel.get_offscreen_redirect() === Clutter.OffscreenRedirect.ALWAYS,
+        'disable() restores offscreen drawing of the top bar');
+    quickSettings.open();
+    await sleep(300);
+    report(!hasGlass(quickSettings.box), 'after disable() popups open without glass');
+    quickSettings.close();
+
     Main.extensionManager.enableExtension(UUID);
-    report(await waitFor(() => Boolean(panelLayer())), 'enable() after disable() works');
+    report(await waitFor(() => hasGlass(Main.panel)), 'enable() after disable() works');
     for (let i = 0; i < 5; i++) {
         Main.extensionManager.disableExtension(UUID);
         Main.extensionManager.enableExtension(UUID);
     }
     await sleep(300);
-    report(aeroActors().filter(a => a.name === 'aero-blur-panel').length === 1,
-        'five quick disable/enable cycles leave exactly one glass');
+    report(findAll(global.stage, a => a.name === 'aero-blur-backdrops').length === 1 &&
+        Main.panel.get_effects().filter(e => e.get_name() === EFFECT).length === 1,
+    'five quick disable/enable cycles leave one set of glass');
 }
+
+let started = false;
 
 export default class AeroBlurTest extends Extension {
     enable() {
+        // Locking the screen disables and enables extensions again; run once.
+        if (started)
+            return;
+        started = true;
         const ext = Main.extensionManager.lookup(UUID);
         const source = Gio.SettingsSchemaSource.new_from_directory(
             GLib.build_filenamev([ext.path, 'schemas']),
@@ -183,8 +360,10 @@ export default class AeroBlurTest extends Extension {
         });
 
         const start = () => {
-            run(settings)
-                .catch(e => report(false, `exception: ${e}\n${e.stack}`))
+            const scenario = GLib.getenv('AERO_TEST_PERF') ? 'perf' : GLib.getenv('AERO_TEST_SCENARIO');
+            const job = scenario === 'perf' ? runPerf(settings)
+                : scenario === 'compat' ? runCompat(settings) : run(settings);
+            job.catch(e => report(false, `exception: ${e}\n${e.stack}`))
                 .finally(() => {
                     console.log('AEROTEST DONE');
                     global.context.terminate();

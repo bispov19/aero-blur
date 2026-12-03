@@ -3,10 +3,18 @@
  * Copyright (C) 2026 ViniB19
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Styles used inside GNOME Shell. The glass itself is drawn by lib/blurLayer.js;
- * here the top bar only drops its own solid background so the glass shows.
+ * Styles used inside GNOME Shell. The glass itself is drawn by
+ * lib/render/glassEffect.js; a widget with glass drops its own theme
+ * background so the glass shows (most widgets also get it inline from
+ * lib/glassHost.js; the top bar only through these rules).
  */
 
-#panel.aero-blur-panel {
+.aero-blur-glass,
+#panel.aero-blur-glass,
+#panel.aero-blur-glass:overview,
+#panel.aero-blur-glass.unlock-screen,
+#panel.aero-blur-glass.login-screen {
     background-color: transparent;
+    background-image: none;
+    box-shadow: none;
 }

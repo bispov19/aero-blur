@@ -278,6 +278,26 @@ async function run(settings) {
     await shoot(out, 'window-list');
     Main.extensionManager.disableExtension('window-list@gnome-shell-extensions.gcampax.github.com');
 
+    // --- The ready-made styles, as the Styles page applies them.
+    const looks = await import(`file://${Main.extensionManager.lookup(UUID).path}/lib/looks.js`);
+    for (const id of ['liquid', 'glass', 'simple']) {
+        const look = looks.LOOKS.find(l => l.id === id);
+        looks.applyLook(settings, look, id, 'all', look.mode);
+        quickSettings.open();
+        report(await waitFor(() => quickSettings.box.get_effect(EFFECT)?._style?.['blur-radius'] ===
+            looks.lookStyle(look)['blur-radius'] && Main.panel.get_effect(EFFECT)._style['liquid-glass'] ===
+            (id === 'liquid')), `the "${id}" style reaches the popups and the top bar`);
+        await shoot(out, `look-${id}`, rectOf(quickSettings.box));
+        await shoot(out, `look-${id}-desktop`);
+        quickSettings.close();
+        await sleep(300);
+    }
+    report(Main.panel.get_effect(EFFECT)._options.lumaMax > 0.99 && looks.lookStyle(
+        looks.LOOKS.find(l => l.id === 'simple'))['text-guard'] === 0,
+    'the simple blur does not hold the glass back (no text guard)');
+    for (const key of settings.settings_schema.list_keys())
+        settings.reset(key);
+
     // --- Notification cards in the calendar (a notification was sent above).
     dateMenu.open();
     report(await waitFor(() => findAll(dateMenu.box, a => a.has_style_class_name?.('message')).some(hasGlass), 3000),

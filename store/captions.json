@@ -1,5 +1,5 @@
 [
-  {"file": "screenshots/01-popup-glass.png", "caption": "Quick settings in the dynamic mode with liquid glass over an app window"},
-  {"file": "screenshots/02-overview.png", "caption": "The Overview on the cached, blurred wallpaper, with a glass dash"},
-  {"file": "screenshots/03-preferences.png", "caption": "Preferences with a live preview of the glass"}
+  {"file": "screenshots/01-liquid-glass.png", "caption": "The Liquid Glass style on the top bar, a notification and quick settings, over an app window"},
+  {"file": "screenshots/02-styles.png", "caption": "Styles: pick where, click a style and see it on a desktop preview before applying it"},
+  {"file": "screenshots/03-overview.png", "caption": "The Overview on the cached, blurred wallpaper, with a glass dash"}
 ]

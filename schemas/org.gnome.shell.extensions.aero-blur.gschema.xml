@@ -47,12 +47,12 @@
     <!-- Global glass style, used by every element without a preset or custom style. -->
     <key name="blur-radius" type="i">
       <range min="0" max="100"/>
-      <default>40</default>
+      <default>28</default>
       <summary>Blur intensity</summary>
     </key>
     <key name="brightness" type="d">
       <range min="0.0" max="2.0"/>
-      <default>0.75</default>
+      <default>1.05</default>
       <summary>Brightness of the blurred background</summary>
     </key>
     <key name="contrast" type="d">
@@ -62,21 +62,21 @@
     </key>
     <key name="saturation" type="d">
       <range min="0.0" max="2.0"/>
-      <default>1.0</default>
+      <default>1.25</default>
       <summary>Saturation of the blurred background</summary>
     </key>
     <key name="noise" type="d">
       <range min="0.0" max="0.5"/>
-      <default>0.04</default>
+      <default>0.02</default>
       <summary>Strength of the noise grain</summary>
     </key>
     <key name="tint-color" type="s">
-      <default>'rgb(16,18,26)'</default>
+      <default>'rgb(255,255,255)'</default>
       <summary>Tint color</summary>
     </key>
     <key name="tint-opacity" type="d">
       <range min="0.0" max="1.0"/>
-      <default>0.25</default>
+      <default>0.14</default>
       <summary>Strength of the tint color</summary>
     </key>
     <key name="tint-blend" type="s">
@@ -155,12 +155,27 @@
       <default>0.3</default>
       <summary>Colors behind the glass light up its edge</summary>
     </key>
+    <key name="text-guard" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.45</default>
+      <summary>How much this style protects the readability of the Shell's text (0 is off)</summary>
+    </key>
+    <key name="liquid-dispersion" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.3</default>
+      <summary>Rainbow fringe where the liquid glass edge bends the light</summary>
+    </key>
+    <key name="liquid-sheen" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.15</default>
+      <summary>Soft light across the liquid glass, from the light direction</summary>
+    </key>
     <key name="border" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Thin light border</summary>
     </key>
     <key name="border-color" type="s">
-      <default>'rgba(255,255,255,0.22)'</default>
+      <default>'rgba(255,255,255,0.28)'</default>
       <summary>Border color</summary>
     </key>
     <key name="shadow" type="b">
@@ -169,12 +184,12 @@
     </key>
     <key name="shadow-softness" type="i">
       <range min="0" max="400"/>
-      <default>200</default>
+      <default>160</default>
       <summary>Shadow softness</summary>
     </key>
     <key name="shadow-spread" type="i">
       <range min="0" max="200"/>
-      <default>20</default>
+      <default>10</default>
       <summary>Shadow spread</summary>
     </key>
     <key name="shadow-offset-y" type="i">
@@ -183,7 +198,7 @@
       <summary>Shadow vertical offset</summary>
     </key>
     <key name="shadow-color" type="s">
-      <default>'rgba(0,0,0,0.45)'</default>
+      <default>'rgba(0,0,0,0.35)'</default>
       <summary>Shadow color</summary>
     </key>
 

@@ -146,11 +146,11 @@ function contrastPreviews(settings, cleanups) {
         // The preview shows the guard as a brightness limit (the Shell does
         // it per pixel).
         const guard = settings.get_string('text-contrast') === 'auto';
-        const level = settings.get_double('text-contrast-level');
+        const level = style['text-guard'] ?? 0.45;
         for (const {preview, dark} of previews) {
             const shown = {...style};
             if (guard && dark)
-                shown.brightness = Math.min(style.brightness, 0.9 - 0.5 * level);
+                shown.brightness = Math.min(style.brightness, 1 - 0.6 * level);
             if (guard && !dark) {
                 shown['tint-color'] = 'rgb(255,255,255)';
                 shown['tint-opacity'] = Math.max(style['tint-opacity'], 0.25 + 0.4 * level);
@@ -204,24 +204,17 @@ export function buildBehaviorPage({window, settings, cleanups}) {
 
     const contrast = new Adw.PreferencesGroup({
         title: _('Readable text'),
-        description: _('Keeps the Shell’s text readable over bright or dark wallpapers: with the dark style the glass never gets too bright, with the light style never too dark.'),
+        description: _('Keeps the Shell’s text readable over bright or dark backgrounds: with the dark style the glass is held back from getting too bright, with the light style from getting too dark.'),
     });
     const guard = new Adw.SwitchRow({title: _('Keep the text readable')});
     guard.active = settings.get_string('text-contrast') === 'auto';
     guard.connect('notify::active', () => settings.set_string('text-contrast', guard.active ? 'auto' : 'off'));
     contrast.add(guard);
-    const level = new Adw.ActionRow({title: _('Strength')});
-    const scale = new Gtk.Scale({
-        adjustment: new Gtk.Adjustment({lower: 10, upper: 100, step_increment: 1}),
-        draw_value: true, value_pos: Gtk.PositionType.RIGHT, hexpand: true, width_request: 200,
-        valign: Gtk.Align.CENTER,
-    });
-    scale.set_format_value_func((_s, value) => `${Math.round(value)} %`);
-    scale.set_value(settings.get_double('text-contrast-level') * 100);
-    scale.connect('value-changed', () => settings.set_double('text-contrast-level', scale.get_value() / 100));
-    level.add_suffix(scale);
-    guard.bind_property('active', level, 'sensitive', 2 /* SYNC_CREATE */);
-    contrast.add(level);
+    contrast.add(new Adw.ActionRow({
+        title: _('How much is part of each style'),
+        subtitle: _('A clear Liquid Glass protects less than a frosted glass. Change it in Appearance → Text protection, or per preset.'),
+        subtitle_lines: 0,
+    }));
     contrast.add(contrastPreviews(settings, cleanups));
     page.add(contrast);
 

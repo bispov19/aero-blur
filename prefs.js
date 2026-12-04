@@ -19,6 +19,7 @@ import {keepTabsAtBottom} from './prefs/bottomTabs.js';
 import {buildElementsPage} from './prefs/elementsPage.js';
 import {buildGeneralPage} from './prefs/generalPage.js';
 import {buildPresetsPage} from './prefs/presetsPage.js';
+import {buildStylesPage} from './prefs/stylesPage.js';
 
 /**
  * Data shown on the About page. Only features that really work are listed.
@@ -48,6 +49,7 @@ function aboutInfo(metadata, path) {
             _('Liquid glass, blends, pixelation, noise, tint and shadow'),
             _('Presets, light and dark styles, per-element styles'),
             _('Readable text, power saver, save and load'),
+            _('Ready-made styles: Liquid Glass, Glass, Simple blur, Acrylic, Dark, Mist'),
             _('Live previews'),
             _('Dash to Dock and Dash to Panel'),
         ],
@@ -71,6 +73,7 @@ export default class AeroBlurPreferences extends ExtensionPreferences {
 
         window.title = 'Aero Blur';
         window.set_default_size(800, 880);
+        window.add(buildStylesPage({window, settings, cleanups}));
         window.add(buildGeneralPage({window, settings, cleanups}));
         window.add(buildElementsPage({window, settings, cleanups}));
         window.add(buildPresetsPage({window, settings, cleanups}));

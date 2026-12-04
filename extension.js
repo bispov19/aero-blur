@@ -124,14 +124,16 @@ export default class AeroBlurExtension extends Extension {
 
         // Text contrast guard: the Shell's dark style has light text, so the
         // glass must not get too bright; the light style the other way round.
+        // How strongly is part of each style ("text-guard"): a clear liquid
+        // glass protects less than a frosted one.
         options.lumaMax = 1;
         options.lumaMin = 0;
         if (this._settings.get_string('text-contrast') === 'auto') {
-            const level = this._settings.get_double('text-contrast-level');
+            const guard = Math.min(1, Math.max(0, this._styleFor(id)['text-guard'] ?? 0.45));
             if (this._scheme() === 'light')
-                options.lumaMin = 0.25 + 0.5 * level;
+                options.lumaMin = 0.6 * guard;
             else
-                options.lumaMax = 0.8 - 0.5 * level;
+                options.lumaMax = 1 - 0.6 * guard;
         }
         if (GRADIENT_KEYS[id])
             options.fade = this._settings.get_string(GRADIENT_KEYS[id]);

@@ -37,6 +37,7 @@ metadata.dir = Gio.File.new_for_path(extensionDir);
 
 const Prefs = (await import(`file://${extensionDir}/prefs.js`)).default;
 const {exportText, parseExport} = await import(`file://${extensionDir}/prefs/behaviorPage.js`);
+const {LOOKS, lookStyle} = await import(`file://${extensionDir}/lib/looks.js`);
 prefs = new Prefs(metadata);
 const settings = prefs.getSettings();
 
@@ -76,10 +77,37 @@ function findAll(widget, predicate, found = []) {
 }
 
 // The controls write the settings, and settings changes reach the controls.
+// Pages, in window order.
+const P = {styles: 0, appearance: 1, elements: 2, presets: 3, behavior: 4};
+
+function checkStyles() {
+    const page = pages[P.styles];
+    const toggles = findAll(page, w => w instanceof Gtk.ToggleButton);
+    const dock = toggles.find(b => b.label === 'Dock');
+    dock?.set_active(true);
+    const cards = findAll(page, w => w instanceof Gtk.ToggleButton && w.has_css_class('aero-mode-card'));
+    if (cards.length !== 6)
+        fail(`expected 6 style cards, found ${cards.length}`);
+    cards[0]?.set_active(true);
+    const apply = findAll(page, w => w instanceof Gtk.Button && w.has_css_class('suggested-action'))[0];
+    apply?.emit('clicked');
+    if (settings.get_string('dash-preset') !== 'look-liquid' || settings.get_string('panel-preset') !== '' ||
+        settings.get_string('dash-mode') !== 'dynamic')
+        fail(`applying Liquid Glass to the dock did not reach only the dock (${settings.get_string('dash-preset')}, ${settings.get_string('panel-preset')}, ${settings.get_string('dash-mode')})`);
+    const preset = JSON.parse(settings.get_string('presets')).find(p => p.id === 'look-liquid');
+    const liquid = lookStyle(LOOKS.find(l => l.id === 'liquid'));
+    if (!preset?.style['liquid-glass'] || preset.style['blur-radius'] !== liquid['blur-radius'])
+        fail('the Liquid Glass preset does not hold the Liquid Glass style');
+    else
+        print('PASS a style applies to the chosen place only');
+    for (const key of settings.settings_schema.list_keys())
+        settings.reset(key);
+}
+
 function checkControls() {
-    const scales = findAll(pages[0], w => w instanceof Gtk.Scale);
-    if (scales.length !== 21)
-        fail(`expected 21 sliders on the Appearance page, found ${scales.length}`);
+    const scales = findAll(pages[P.appearance], w => w instanceof Gtk.Scale);
+    if (scales.length !== 24)
+        fail(`expected 24 sliders on the Appearance page, found ${scales.length}`);
     scales[0].set_value(33);
     if (settings.get_int('blur-radius') !== 33)
         fail('moving the intensity slider does not write blur-radius');
@@ -88,7 +116,7 @@ function checkControls() {
         fail('a brightness change does not reach its slider');
 
     // Effect order: moving the first effect down swaps it with the second.
-    const down = findAll(pages[0], w => w instanceof Gtk.Button && w.icon_name === 'go-down-symbolic')[0];
+    const down = findAll(pages[P.appearance], w => w instanceof Gtk.Button && w.icon_name === 'go-down-symbolic')[0];
     down?.emit('clicked');
     const order = settings.get_value('effect-order').deepUnpack();
     if (order[0] !== 'contrast' || order[1] !== 'brightness')
@@ -97,11 +125,11 @@ function checkControls() {
     // Elements page: rows are built when opened; the first element is the
     // top bar, and its last row is its custom style.
     settings.set_boolean('panel-custom', true);
-    const elements = findAll(pages[1], w => w instanceof Adw.ExpanderRow);
+    const elements = findAll(pages[P.elements], w => w instanceof Adw.ExpanderRow);
     if (elements.length !== 22)
         fail(`expected one row per element, found ${elements.length}`);
     elements.forEach(e => (e.expanded = true));
-    const customs = findAll(pages[1], w => w instanceof Adw.ExpanderRow && !elements.includes(w));
+    const customs = findAll(pages[P.elements], w => w instanceof Adw.ExpanderRow && !elements.includes(w));
     if (customs.length !== 22)
         fail(`expected a custom style per element, found ${customs.length}`);
     customs[0].expanded = true;
@@ -110,17 +138,17 @@ function checkControls() {
     const style = settings.get_value('panel-style').deepUnpack();
     if (style['blur-radius']?.unpack() !== 61 || settings.get_int('blur-radius') !== 33)
         fail('the top bar custom intensity is not stored apart from the global one');
-    const modeCards = findAll(pages[1], w => w instanceof Gtk.ToggleButton && w.has_css_class('aero-mode-card'));
+    const modeCards = findAll(pages[P.elements], w => w instanceof Gtk.ToggleButton && w.has_css_class('aero-mode-card'));
     modeCards[1]?.set_active(true);
     if (settings.get_string('panel-mode') !== 'dynamic')
         fail('clicking the dynamic preview card does not switch the mode');
 
     // Presets page: a look is added, then listed, duplicated.
-    const addLook = findAll(pages[2], w => w instanceof Gtk.Button && w.get_parent()?.has_css_class?.('aero-template'))[0];
+    const addLook = findAll(pages[P.presets], w => w instanceof Gtk.Button && w.get_parent()?.has_css_class?.('aero-template'))[0];
     addLook?.emit('clicked');
     if (JSON.parse(settings.get_string('presets')).length !== 1)
         fail('adding a ready-made look does not create a preset');
-    const duplicate = findAll(pages[2], w => w instanceof Gtk.Button && w.icon_name === 'edit-copy-symbolic')[0];
+    const duplicate = findAll(pages[P.presets], w => w instanceof Gtk.Button && w.icon_name === 'edit-copy-symbolic')[0];
     duplicate?.emit('clicked');
     if (JSON.parse(settings.get_string('presets')).length !== 2)
         fail('duplicating a preset does not work');
@@ -160,7 +188,7 @@ function capture(i) {
     const page = pages[i];
     window.set_visible_page(page);
     // For pictures: open the first element so its preview cards show.
-    if (i === 1 && GLib.getenv('AERO_PREFS_EXPAND')) {
+    if (i === P.elements && GLib.getenv('AERO_PREFS_EXPAND')) {
         const first = findAll(page, w => w instanceof Adw.ExpanderRow)[0];
         if (first)
             first.expanded = true;
@@ -191,6 +219,7 @@ function checkBottomTabs() {
 
 after(1200, () => {
     checkBottomTabs();
+    checkStyles();
     checkControls();
     capture(0);
 });

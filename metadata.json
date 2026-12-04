@@ -1,7 +1,7 @@
 {
   "uuid": "aero-blur@bispov19",
   "name": "Aero Blur",
-  "description": "Frosted glass for GNOME Shell, light by default.\n\n• Top bar, dash and docks (Dash to Dock, Dash to Panel), window list, on-screen keyboard\n• Popups: quick settings and their submenus, calendar and its notifications, menus, notification banners, OSD, switchers, dialogs (and the dimmed screen behind them), input method candidates\n• Overview background and workspace corners, app folders (and the grid behind them), lock screen, screenshot tool\n• Static mode: the wallpaper is blurred once and cached; nothing is redrawn while nothing changes\n• Optional dynamic mode per element, with damage tracking\n• Rounded corners without leaks in both modes, radius and corners per element\n• Liquid glass, brightness, contrast, saturation, tint with blend modes, noise, pixelation, border, shadow, effect order\n• Presets (with ready-made looks), light and dark style presets, per-element styles, pictures\n• Readable text guard, power saver mode, save and load settings\n• Preferences with live previews, in English and Brazilian Portuguese\n\nApp windows and the menus inside apps are never blurred.",
+  "description": "Frosted glass for GNOME Shell, light by default.\n\n• Ready-made styles with a desktop preview: Liquid Glass, Glass, Simple blur, Acrylic, Dark frosted, Mist — for the popups, the dock, the bars, the screens or everything\n• Top bar, dash and docks (Dash to Dock, Dash to Panel), window list, on-screen keyboard\n• Popups: quick settings and their submenus, calendar and its notifications, menus, notification banners, OSD, switchers, dialogs (and the dimmed screen behind them), input method candidates\n• Overview background and workspace corners, app folders (and the grid behind them), lock screen, screenshot tool\n• Static mode: the wallpaper is blurred once and cached; nothing is redrawn while nothing changes\n• Optional dynamic mode per element, with damage tracking\n• Rounded corners without leaks in both modes, radius and corners per element\n• Liquid glass, brightness, contrast, saturation, tint with blend modes, noise, pixelation, border, shadow, effect order\n• Presets (with ready-made looks), light and dark style presets, per-element styles, pictures\n• Readable text guard, power saver mode, save and load settings\n• Preferences with live previews, in English and Brazilian Portuguese\n\nApp windows and the menus inside apps are never blurred.",
   "shell-version": [
     "51"
   ],
@@ -11,7 +11,7 @@
   "license": "GPL-3.0-or-later",
   "settings-schema": "org.gnome.shell.extensions.aero-blur",
   "gettext-domain": "aero-blur",
-  "version-name": "0.3.0",
+  "version-name": "0.4.0",
   "session-modes": [
     "user",
     "unlock-dialog"

@@ -4,25 +4,29 @@
 
 **Frosted glass for GNOME Shell: static and light by default, dynamic and liquid when you want. Rounded corners without leaks in both modes.**
 
-| Popup glass (dynamic + liquid) | Overview on the cached blur |
+| Liquid Glass on the whole desktop | Styles, with a desktop preview |
 | --- | --- |
-| ![Quick settings in the dynamic mode with liquid glass over an app window](store/screenshots/01-popup-glass.png) | ![The Overview on the cached, blurred wallpaper](store/screenshots/02-overview.png) |
+| ![The Liquid Glass style on the top bar, a notification and quick settings](store/screenshots/01-liquid-glass.png) | ![Styles: pick where, click a style and see it on a desktop preview](store/screenshots/02-styles.png) |
 
-| Preferences with a live preview |
+| Overview on the cached blur |
 | --- |
-| ![Preferences with a live preview of the glass](store/screenshots/03-preferences.png) |
+| ![The Overview on the cached, blurred wallpaper](store/screenshots/03-overview.png) |
 
 ## Description
 
 Aero Blur puts frosted glass on GNOME Shell's own surfaces: the top bar, the dash and docks such as Dash to Dock, Dash to Panel's bars, GNOME's window list, quick settings, the calendar, top bar menus and other Shell menus, notification banners, on-screen displays, the Alt+Tab and workspace switchers, dialogs, the Overview background, app folders, the lock screen and the screenshot tool. App windows and the menus inside apps are never blurred.
 
-By default the glass is static: each monitor's wallpaper is blurred once and kept in a cache, and every element draws its own piece of it. Nothing is redrawn while nothing changes. Any element can switch to the dynamic mode, which blurs whatever is behind it and keeps its blur while nothing behind changes. Both modes cut rounded corners with a soft edge. Styles can be global, presets (with ready-made looks, and one for the light and one for the dark style) or per element, and the preferences show live previews.
+Pick a ready-made style (Liquid Glass, Glass, Simple blur, Acrylic, Dark frosted or Mist) for the popups, the dock, the bars, the screens or everything, after seeing it on a desktop preview. By default the glass is static: each monitor's wallpaper is blurred once and kept in a cache, and every element draws its own piece of it. Nothing is redrawn while nothing changes. Any element can switch to the dynamic mode, which blurs whatever is behind it and keeps its blur while nothing behind changes. Both modes cut rounded corners with a soft edge. Styles can be global, presets (with ready-made looks, and one for the light and one for the dark style) or per element, and the preferences show live previews.
 
 ---
 
 ## Em português
 
 Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático em cache** por padrão (leve) e **modo dinâmico** opcional por elemento (com rastreamento de dano), **cantos arredondados sem vazamento nos dois modos**, **liquid glass**, modos de mistura, texto legível, presets com visuais prontos e **configurações com prévias ao vivo**. Código próprio, escrito a partir da documentação do GNOME, GJS, Mutter e Clutter.
+
+| Liquid Glass | Vidro (padrão) | Blur simples |
+| --- | --- | --- |
+| ![Configurações rápidas no estilo Liquid Glass](docs/screenshots/look-liquid.png) | ![Configurações rápidas no estilo Vidro](docs/screenshots/look-glass.png) | ![Configurações rápidas no estilo Blur simples](docs/screenshots/look-simple.png) |
 
 | Estático | Dinâmico | Liquid glass |
 | --- | --- | --- |
@@ -32,15 +36,25 @@ Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático e
 | --- | --- | --- |
 | ![Calendário com vidro](docs/screenshots/calendar.png) | ![Diálogo com vidro e sombra](docs/screenshots/dialog.png) | ![Tela de bloqueio com o vidro do Aero Blur](docs/screenshots/lockscreen.png) |
 
-| Aparência (prévia ao vivo) | Elementos (cartões de modo) | Presets (visuais prontos) |
+| Estilos (prévia da área de trabalho) | Aparência (prévia ao vivo) | Elementos (cartões de modo) |
 | --- | --- | --- |
-| ![Página Aparência](docs/screenshots/preferences.png) | ![Página Elementos](docs/screenshots/elements.png) | ![Página Presets](docs/screenshots/presets.png) |
+| ![Página Estilos](docs/screenshots/styles.png) | ![Página Aparência](docs/screenshots/preferences.png) | ![Página Elementos](docs/screenshots/elements.png) |
 
-| Comportamento | Sobre |
-| --- | --- |
-| ![Página Comportamento](docs/screenshots/behavior.png) | ![Página Sobre](docs/screenshots/about.png) |
+| Presets | Comportamento | Sobre |
+| --- | --- | --- |
+| ![Página Presets](docs/screenshots/presets.png) | ![Página Comportamento](docs/screenshots/behavior.png) | ![Página Sobre](docs/screenshots/about.png) |
 
 ## Recursos
+
+**Estilos prontos** (página Estilos, a primeira das preferências)
+- **Liquid Glass:** claro e transparente, com a borda curvando a luz como uma lente, luz na borda, reflexo, dispersão e uma borda fina e clara. Recomenda o modo dinâmico, para as janelas de trás aparecerem no vidro.
+- **Vidro** (o padrão): vidro fosco claro, com um véu branco e borda iluminada.
+- **Blur simples:** só o desfoque, escurecido, sem cor, sombra nem brilho.
+- **Acrílico:** desfoque forte, tom cinza e granulado visível.
+- **Fosco escuro:** vidro escuro e discreto (o visual das primeiras versões).
+- **Névoa:** muito desfocado, claro e leitoso.
+
+Cada estilo é completo: inclusive o quanto ele segura o vidro para o texto continuar legível (um Liquid Glass transparente segura pouco, um Blur simples nada). Na página **Estilos** você escolhe **onde** (popups, dock, barras, telas ou tudo), **clica num estilo** e vê na hora numa **prévia da área de trabalho inteira** (barra, dock, popup e notificação, com o lugar escolhido contornado), escolhe **estático ou dinâmico** e aplica. O estilo aplicado vira um preset, que dá para ajustar depois na página Presets.
 
 **Onde o vidro aparece** (cada um com liga/desliga próprio)
 - **Barras e docks:** barra superior (e as barras do Dash to Panel), dash da Visão geral e docks como o Dash to Dock, lista de janelas do GNOME e teclado na tela.

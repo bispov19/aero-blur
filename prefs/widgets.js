@@ -274,6 +274,11 @@ function styleSections(store) {
                 title: _('Pixelation'), subtitle: _('Size of the pixels; 0 turns it off'),
                 min: 0, max: 32, step: 1, store, key: 'pixelate',
             }),
+            sliderRow({
+                title: _('Text protection'),
+                subtitle: _('How much the glass is held back to keep the Shell’s text readable; 0 lets it be as clear as it is'),
+                min: 0, max: 1, step: 0.01, percent: true, store, key: 'text-guard',
+            }),
         ]],
         [_('Order of the color effects'), orderRows(store)],
         [_('Liquid glass'), [
@@ -299,6 +304,10 @@ function styleSections(store) {
             sliderRow({title: _('Edge shadow'), min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-edge-shadow'}),
             sliderRow({title: _('Edge glow'), subtitle: _('Colors behind the glass light up its edge'),
                 min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-edge-glow'}),
+            sliderRow({title: _('Dispersion'), subtitle: _('A rainbow fringe where the edge bends the light'),
+                min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-dispersion'}),
+            sliderRow({title: _('Sheen'), subtitle: _('Soft light across the glass, from the light direction'),
+                min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-sheen'}),
         ]],
         [_('Border'), [
             switchRow({title: _('Thin light border'), store, key: 'border'}),

@@ -49,7 +49,7 @@ Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático e
 **Estilos prontos** (página Estilos, a primeira das preferências)
 - **Liquid Glass:** claro e transparente, com a borda curvando a luz como uma lente, luz na borda, reflexo, dispersão e uma borda fina e clara. Recomenda o modo dinâmico, para as janelas de trás aparecerem no vidro.
 - **Vidro** (o padrão): vidro fosco claro, com um véu branco e borda iluminada.
-- **Blur simples:** só o desfoque, escurecido, sem cor, sombra nem brilho.
+- **Blur simples:** só o desfoque, transparente: no modo dinâmico as janelas de trás aparecem desfocadas, só um pouco escurecidas (brilho de 85%), sem cor, sombra, borda nem brilho.
 - **Acrílico:** desfoque forte, tom cinza e granulado visível.
 - **Fosco escuro:** vidro escuro e discreto (o visual das primeiras versões).
 - **Névoa:** muito desfocado, claro e leitoso.

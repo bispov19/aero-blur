@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 11:25-0300\n"
+"POT-Creation-Date: 2026-12-04 11:57-0300\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: ViniB19\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -159,18 +159,31 @@ msgstr "Todo o vidro sai até o modo de economia de energia terminar."
 msgid "Readable text"
 msgstr "Texto legível"
 
-msgid "Keeps the Shell’s text readable over bright or dark backgrounds: with the dark style the glass is held back from getting too bright, with the light style from getting too dark."
-msgstr "Mantém o texto do Shell legível sobre fundos claros ou escuros: no estilo escuro o vidro é contido para não ficar claro demais, no estilo claro para não ficar escuro demais."
+#: prefs/behaviorPage.js:207
+msgid ""
+"Keeps the Shell’s text readable over bright or dark backgrounds: with the "
+"dark style the glass is held back from getting too bright, with the light "
+"style from getting too dark."
+msgstr ""
+"Mantém o texto do Shell legível sobre fundos claros ou escuros: no estilo "
+"escuro o vidro é contido para não ficar claro demais, no estilo claro para "
+"não ficar escuro demais."
 
 #: prefs/behaviorPage.js:209
 msgid "Keep the text readable"
 msgstr "Manter o texto legível"
 
+#: prefs/behaviorPage.js:214
 msgid "How much is part of each style"
 msgstr "A intensidade faz parte de cada estilo"
 
-msgid "A clear Liquid Glass protects less than a frosted glass. Change it in Appearance → Text protection, or per preset."
-msgstr "Um Liquid Glass transparente protege menos que um vidro fosco. Mude em Aparência → Proteção do texto, ou em cada preset."
+#: prefs/behaviorPage.js:215
+msgid ""
+"A clear Liquid Glass protects less than a frosted glass. Change it in "
+"Appearance → Text protection, or per preset."
+msgstr ""
+"Um Liquid Glass transparente protege menos que um vidro fosco. Mude em "
+"Aparência → Proteção do texto, ou em cada preset."
 
 #: prefs/behaviorPage.js:222
 msgid "Save and load"
@@ -631,8 +644,11 @@ msgstr "Presets, estilos claro e escuro, estilos por elemento"
 msgid "Readable text, power saver, save and load"
 msgstr "Texto legível, economia de energia, salvar e carregar"
 
-msgid "Ready-made styles: Liquid Glass, Glass, Simple blur, Acrylic, Dark, Mist"
-msgstr "Estilos prontos: Liquid Glass, Vidro, Blur simples, Acrílico, Escuro, Névoa"
+#: prefs.js:52
+msgid ""
+"Ready-made styles: Liquid Glass, Glass, Simple blur, Acrylic, Dark, Mist"
+msgstr ""
+"Estilos prontos: Liquid Glass, Vidro, Blur simples, Acrílico, Escuro, Névoa"
 
 #: prefs.js:53
 msgid "Live previews"
@@ -819,83 +835,128 @@ msgstr ""
 "Uma prévia desenhada pelo GTK: parecida com o Shell, não idêntica. No modo "
 "dinâmico a janela de trás aparece desfocada no vidro."
 
+#: prefs/stylesPage.js:20
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
-msgid "Clear and see-through: the edge bends the light like a lens, with a bright rim and a highlight."
-msgstr "Claro e transparente: a borda curva a luz como uma lente, com borda iluminada e reflexo."
+#: prefs/stylesPage.js:20
+msgid ""
+"Clear and see-through: the edge bends the light like a lens, with a bright "
+"rim and a highlight."
+msgstr ""
+"Claro e transparente: a borda curva a luz como uma lente, com borda "
+"iluminada e reflexo."
 
 #: prefs/stylesPage.js:21 prefs/widgets.js:247
 msgid "Glass"
 msgstr "Vidro"
 
+#: prefs/stylesPage.js:21
 msgid "Light frosted glass with a white veil and a bright border."
 msgstr "Vidro fosco claro, com um véu branco e borda iluminada."
 
+#: prefs/stylesPage.js:22
 msgid "Simple blur"
 msgstr "Blur simples"
 
-msgid "Just the blur, darkened. No color, shadow or shine."
-msgstr "Só o desfoque, escurecido. Sem cor, sombra nem brilho."
+#: prefs/stylesPage.js:22
+msgid ""
+"Just the blur, see-through: what is behind shows clearly, only slightly "
+"dimmed. No color, shadow or shine."
+msgstr ""
+"Só o desfoque, transparente: o que está atrás aparece bem, só um pouco "
+"escurecido. Sem cor, sombra nem brilho."
 
+#: prefs/stylesPage.js:23
 msgid "Acrylic"
 msgstr "Acrílico"
 
+#: prefs/stylesPage.js:23
 msgid "Strong blur, a gray tone and a visible grain."
 msgstr "Desfoque forte, tom cinza e granulado visível."
 
+#: prefs/stylesPage.js:24
 msgid "Dark frosted"
 msgstr "Fosco escuro"
 
+#: prefs/stylesPage.js:24
 msgid "Dark, discreet frosted glass."
 msgstr "Vidro fosco escuro e discreto."
 
+#: prefs/stylesPage.js:25
 msgid "Very blurred, bright and milky."
 msgstr "Muito desfocado, claro e leitoso."
 
+#: prefs/stylesPage.js:33
 msgid "Bars"
 msgstr "Barras"
 
+#: prefs/stylesPage.js:35
 msgid "Everything"
 msgstr "Tudo"
 
+#: prefs/stylesPage.js:74
 msgid "Styles"
 msgstr "Estilos"
 
+#: prefs/stylesPage.js:85
 msgid "Choose a style"
 msgstr "Escolha um estilo"
 
-msgid "Pick where, click a style and see it on the preview below. Nothing changes until you apply it."
-msgstr "Escolha onde, clique num estilo e veja na prévia. Nada muda até você aplicar."
+#: prefs/stylesPage.js:86
+msgid ""
+"Pick where, click a style and see it on the preview below. Nothing changes "
+"until you apply it."
+msgstr ""
+"Escolha onde, clique num estilo e veja na prévia. Nada muda até você aplicar."
 
+#: prefs/stylesPage.js:98
 msgid "Static (light)"
 msgstr "Estático (leve)"
 
+#: prefs/stylesPage.js:98
 msgid "Dynamic (real transparency)"
 msgstr "Dinâmico (transparência real)"
 
+#: prefs/stylesPage.js:149
 #, javascript-format
 msgid "%s applied to %s"
 msgstr "%s aplicado em %s"
 
+#: prefs/stylesPage.js:157
 msgid "In use now"
 msgstr "Em uso agora"
 
+#: prefs/stylesPage.js:170
 msgid "Mixed"
 msgstr "Misturado"
 
+#: prefs/stylesPage.js:174
 msgid "Own preset"
 msgstr "Preset próprio"
 
-msgid "Screens only have the static glass: behind them there is only the wallpaper."
-msgstr "As telas só têm o vidro estático: atrás delas só existe o papel de parede."
+#: prefs/stylesPage.js:196
+msgid ""
+"Screens only have the static glass: behind them there is only the wallpaper."
+msgstr ""
+"As telas só têm o vidro estático: atrás delas só existe o papel de parede."
 
-msgid "Dynamic: windows behind show through the glass. Uses more CPU and GPU while they move."
-msgstr "Dinâmico: as janelas de trás aparecem no vidro. Usa mais CPU e GPU enquanto elas se mexem."
+#: prefs/stylesPage.js:198
+msgid ""
+"Dynamic: windows behind show through the glass. Uses more CPU and GPU while "
+"they move."
+msgstr ""
+"Dinâmico: as janelas de trás aparecem no vidro. Usa mais CPU e GPU enquanto "
+"elas se mexem."
 
-msgid "Static: the blurred wallpaper, made once and cached. The lightest choice."
-msgstr "Estático: o papel de parede desfocado, feito uma vez e guardado em cache. A opção mais leve."
+#: prefs/stylesPage.js:199
+msgid ""
+"Static: the blurred wallpaper, made once and cached. The lightest choice."
+msgstr ""
+"Estático: o papel de parede desfocado, feito uma vez e guardado em cache. A "
+"opção mais leve."
 
+#: prefs/stylesPage.js:209
 #, javascript-format
 msgid "Apply %s to %s"
 msgstr "Aplicar %s em %s"
@@ -992,11 +1053,17 @@ msgstr "Pixelização"
 msgid "Size of the pixels; 0 turns it off"
 msgstr "Tamanho dos pixels; 0 desliga"
 
+#: prefs/widgets.js:278
 msgid "Text protection"
 msgstr "Proteção do texto"
 
-msgid "How much the glass is held back to keep the Shell’s text readable; 0 lets it be as clear as it is"
-msgstr "Quanto o vidro é contido para manter o texto do Shell legível; 0 deixa ele tão claro quanto é"
+#: prefs/widgets.js:279
+msgid ""
+"How much the glass is held back to keep the Shell’s text readable; 0 lets it "
+"be as clear as it is"
+msgstr ""
+"Quanto o vidro é contido para manter o texto do Shell legível; 0 deixa ele "
+"tão claro quanto é"
 
 #: prefs/widgets.js:283
 msgid "Order of the color effects"
@@ -1078,15 +1145,19 @@ msgstr "Brilho na borda"
 msgid "Colors behind the glass light up its edge"
 msgstr "As cores atrás do vidro iluminam a borda"
 
+#: prefs/widgets.js:307
 msgid "Dispersion"
 msgstr "Dispersão"
 
+#: prefs/widgets.js:307
 msgid "A rainbow fringe where the edge bends the light"
 msgstr "Uma franja de arco-íris onde a borda curva a luz"
 
+#: prefs/widgets.js:309
 msgid "Sheen"
 msgstr "Reflexo"
 
+#: prefs/widgets.js:309
 msgid "Soft light across the glass, from the light direction"
 msgstr "Uma luz suave sobre o vidro, vinda da direção da luz"
 

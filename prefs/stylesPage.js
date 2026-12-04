@@ -19,7 +19,7 @@ export function lookTexts() {
     return {
         liquid: [_('Liquid Glass'), _('Clear and see-through: the edge bends the light like a lens, with a bright rim and a highlight.')],
         glass: [_('Glass'), _('Light frosted glass with a white veil and a bright border.')],
-        simple: [_('Simple blur'), _('Just the blur, darkened. No color, shadow or shine.')],
+        simple: [_('Simple blur'), _('Just the blur, see-through: what is behind shows clearly, only slightly dimmed. No color, shadow or shine.')],
         acrylic: [_('Acrylic'), _('Strong blur, a gray tone and a visible grain.')],
         dark: [_('Dark frosted'), _('Dark, discreet frosted glass.')],
         mist: [_('Mist'), _('Very blurred, bright and milky.')],

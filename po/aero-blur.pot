@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 11:25-0300\n"
+"POT-Creation-Date: 2026-12-04 11:57-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -823,7 +823,9 @@ msgid "Simple blur"
 msgstr ""
 
 #: prefs/stylesPage.js:22
-msgid "Just the blur, darkened. No color, shadow or shine."
+msgid ""
+"Just the blur, see-through: what is behind shows clearly, only slightly "
+"dimmed. No color, shadow or shine."
 msgstr ""
 
 #: prefs/stylesPage.js:23

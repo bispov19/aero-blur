@@ -86,13 +86,13 @@ function checkStyles() {
     const dock = toggles.find(b => b.label === 'Dock');
     dock?.set_active(true);
     const cards = findAll(page, w => w instanceof Gtk.ToggleButton && w.has_css_class('aero-mode-card'));
-    if (cards.length !== 6)
-        fail(`expected 6 style cards, found ${cards.length}`);
-    cards[0]?.set_active(true);
+    if (cards.length !== 7)
+        fail(`expected 7 style cards, found ${cards.length}`);
+    cards.find(c => c.get_child()?.get_last_child()?.get_prev_sibling()?.label === 'Liquid Glass')?.set_active(true);
     const apply = findAll(page, w => w instanceof Gtk.Button && w.has_css_class('suggested-action'))[0];
     apply?.emit('clicked');
     if (settings.get_string('dash-preset') !== 'look-liquid' || settings.get_string('panel-preset') !== '' ||
-        settings.get_string('dash-mode') !== 'dynamic')
+        settings.get_string('dash-mode') !== 'static')
         fail(`applying Liquid Glass to the dock did not reach only the dock (${settings.get_string('dash-preset')}, ${settings.get_string('panel-preset')}, ${settings.get_string('dash-mode')})`);
     const preset = JSON.parse(settings.get_string('presets')).find(p => p.id === 'look-liquid');
     const liquid = lookStyle(LOOKS.find(l => l.id === 'liquid'));
@@ -106,8 +106,8 @@ function checkStyles() {
 
 function checkControls() {
     const scales = findAll(pages[P.appearance], w => w instanceof Gtk.Scale);
-    if (scales.length !== 24)
-        fail(`expected 24 sliders on the Appearance page, found ${scales.length}`);
+    if (scales.length !== 25)
+        fail(`expected 25 sliders on the Appearance page, found ${scales.length}`);
     scales[0].set_value(33);
     if (settings.get_int('blur-radius') !== 33)
         fail('moving the intensity slider does not write blur-radius');

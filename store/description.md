@@ -6,7 +6,7 @@ Frosted glass for GNOME Shell: static and light by default, dynamic and liquid w
 
 ## Description
 
-Pick a ready-made style for the popups, the dock, the bars, the screens or everything, after seeing it on a desktop preview: Liquid Glass (clear, with a lens-like edge, rim light and highlight), Glass (light frosted, the default), Simple blur (just the blur, see-through), Acrylic, Dark frosted or Mist. Each style is complete, down to how much it protects the readability of the text.
+Pick a ready-made style for the popups, the dock, the bars, the screens or everything, after seeing it on a desktop preview: Standard (the default: a moderate blur, darkened, with a translucent veil on popups, in the tone of Blur my Shell), Liquid Glass (clear, with a lens-like edge, rim light and highlight), Glass (light frosted), Simple blur (just the blur, see-through), Acrylic, Dark frosted or Mist. Each style is complete, down to a reading veil on popups that thickens by itself over bright windows, so text stays readable over any window behind it.
 
 Aero Blur puts frosted glass on GNOME Shell's own surfaces: the top bar, the dash and docks such as Dash to Dock, Dash to Panel's bars, GNOME's window list, the on-screen keyboard, quick settings and their submenus, the calendar and its notification cards, top bar menus and other Shell menus, notification banners, on-screen displays, the Alt+Tab and workspace switchers, dialogs and the dimmed screen behind them, input method candidates, the window resize hint, the Overview background, app folders and the grid behind them, the lock screen and the screenshot tool. App windows and the menus inside apps are never blurred.
 

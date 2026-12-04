@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 11:57-0300\n"
+"POT-Creation-Date: 2026-12-04 12:16-0300\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: ViniB19\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -362,7 +362,7 @@ msgstr "O papel de parede atrás da extensão Coverflow Alt-Tab"
 msgid "Bars and docks"
 msgstr "Barras e docks"
 
-#: prefs/elementsPage.js:50 prefs/stylesPage.js:31
+#: prefs/elementsPage.js:50 prefs/stylesPage.js:32
 msgid "Popups"
 msgstr "Popups"
 
@@ -370,7 +370,7 @@ msgstr "Popups"
 msgid "They get glass when they open; a closed popup costs nothing."
 msgstr "Recebem o vidro quando abrem; um popup fechado não custa nada."
 
-#: prefs/elementsPage.js:51 prefs/stylesPage.js:34
+#: prefs/elementsPage.js:51 prefs/stylesPage.js:35
 msgid "Screens"
 msgstr "Telas"
 
@@ -398,7 +398,7 @@ msgstr ""
 msgid "Preset"
 msgstr "Preset"
 
-#: prefs/elementsPage.js:140 prefs/presetsPage.js:194 prefs/stylesPage.js:168
+#: prefs/elementsPage.js:140 prefs/presetsPage.js:194 prefs/stylesPage.js:169
 msgid "Global values"
 msgstr "Valores globais"
 
@@ -670,7 +670,7 @@ msgstr "Cristal"
 msgid "Liquid"
 msgstr "Líquido"
 
-#: prefs/presetsPage.js:38 prefs/stylesPage.js:25
+#: prefs/presetsPage.js:38 prefs/stylesPage.js:26
 msgid "Mist"
 msgstr "Névoa"
 
@@ -803,7 +803,7 @@ msgstr "Adicione um visual acima, ou crie um a partir dos valores globais."
 msgid "Popup"
 msgstr "Popup"
 
-#: prefs/previewControls.js:77 prefs/stylesPage.js:32
+#: prefs/previewControls.js:77 prefs/stylesPage.js:33
 msgid "Dock"
 msgstr "Dock"
 
@@ -836,10 +836,18 @@ msgstr ""
 "dinâmico a janela de trás aparece desfocada no vidro."
 
 #: prefs/stylesPage.js:20
+msgid "Standard"
+msgstr "Padrão"
+
+#: prefs/stylesPage.js:20
+msgid "A moderate blur of what is behind, darkened, with a translucent veil on popups: the tone of Blur my Shell."
+msgstr "Um desfoque moderado do que está atrás, escurecido, com um véu translúcido nos popups: o tom do Blur my Shell."
+
+#: prefs/stylesPage.js:21
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
-#: prefs/stylesPage.js:20
+#: prefs/stylesPage.js:21
 msgid ""
 "Clear and see-through: the edge bends the light like a lens, with a bright "
 "rim and a highlight."
@@ -847,19 +855,19 @@ msgstr ""
 "Claro e transparente: a borda curva a luz como uma lente, com borda "
 "iluminada e reflexo."
 
-#: prefs/stylesPage.js:21 prefs/widgets.js:247
+#: prefs/stylesPage.js:22 prefs/widgets.js:247
 msgid "Glass"
 msgstr "Vidro"
 
-#: prefs/stylesPage.js:21
+#: prefs/stylesPage.js:22
 msgid "Light frosted glass with a white veil and a bright border."
 msgstr "Vidro fosco claro, com um véu branco e borda iluminada."
 
-#: prefs/stylesPage.js:22
+#: prefs/stylesPage.js:23
 msgid "Simple blur"
 msgstr "Blur simples"
 
-#: prefs/stylesPage.js:22
+#: prefs/stylesPage.js:23
 msgid ""
 "Just the blur, see-through: what is behind shows clearly, only slightly "
 "dimmed. No color, shadow or shine."
@@ -867,81 +875,81 @@ msgstr ""
 "Só o desfoque, transparente: o que está atrás aparece bem, só um pouco "
 "escurecido. Sem cor, sombra nem brilho."
 
-#: prefs/stylesPage.js:23
+#: prefs/stylesPage.js:24
 msgid "Acrylic"
 msgstr "Acrílico"
 
-#: prefs/stylesPage.js:23
+#: prefs/stylesPage.js:24
 msgid "Strong blur, a gray tone and a visible grain."
 msgstr "Desfoque forte, tom cinza e granulado visível."
 
-#: prefs/stylesPage.js:24
+#: prefs/stylesPage.js:25
 msgid "Dark frosted"
 msgstr "Fosco escuro"
 
-#: prefs/stylesPage.js:24
+#: prefs/stylesPage.js:25
 msgid "Dark, discreet frosted glass."
 msgstr "Vidro fosco escuro e discreto."
 
-#: prefs/stylesPage.js:25
+#: prefs/stylesPage.js:26
 msgid "Very blurred, bright and milky."
 msgstr "Muito desfocado, claro e leitoso."
 
-#: prefs/stylesPage.js:33
+#: prefs/stylesPage.js:34
 msgid "Bars"
 msgstr "Barras"
 
-#: prefs/stylesPage.js:35
+#: prefs/stylesPage.js:36
 msgid "Everything"
 msgstr "Tudo"
 
-#: prefs/stylesPage.js:74
+#: prefs/stylesPage.js:75
 msgid "Styles"
 msgstr "Estilos"
 
-#: prefs/stylesPage.js:85
+#: prefs/stylesPage.js:86
 msgid "Choose a style"
 msgstr "Escolha um estilo"
 
-#: prefs/stylesPage.js:86
+#: prefs/stylesPage.js:87
 msgid ""
 "Pick where, click a style and see it on the preview below. Nothing changes "
 "until you apply it."
 msgstr ""
 "Escolha onde, clique num estilo e veja na prévia. Nada muda até você aplicar."
 
-#: prefs/stylesPage.js:98
+#: prefs/stylesPage.js:100
 msgid "Static (light)"
 msgstr "Estático (leve)"
 
-#: prefs/stylesPage.js:98
+#: prefs/stylesPage.js:100
 msgid "Dynamic (real transparency)"
 msgstr "Dinâmico (transparência real)"
 
-#: prefs/stylesPage.js:149
+#: prefs/stylesPage.js:150
 #, javascript-format
 msgid "%s applied to %s"
 msgstr "%s aplicado em %s"
 
-#: prefs/stylesPage.js:157
+#: prefs/stylesPage.js:158
 msgid "In use now"
 msgstr "Em uso agora"
 
-#: prefs/stylesPage.js:170
+#: prefs/stylesPage.js:171
 msgid "Mixed"
 msgstr "Misturado"
 
-#: prefs/stylesPage.js:174
+#: prefs/stylesPage.js:175
 msgid "Own preset"
 msgstr "Preset próprio"
 
-#: prefs/stylesPage.js:196
+#: prefs/stylesPage.js:197
 msgid ""
 "Screens only have the static glass: behind them there is only the wallpaper."
 msgstr ""
 "As telas só têm o vidro estático: atrás delas só existe o papel de parede."
 
-#: prefs/stylesPage.js:198
+#: prefs/stylesPage.js:199
 msgid ""
 "Dynamic: windows behind show through the glass. Uses more CPU and GPU while "
 "they move."
@@ -949,14 +957,14 @@ msgstr ""
 "Dinâmico: as janelas de trás aparecem no vidro. Usa mais CPU e GPU enquanto "
 "elas se mexem."
 
-#: prefs/stylesPage.js:199
+#: prefs/stylesPage.js:200
 msgid ""
 "Static: the blurred wallpaper, made once and cached. The lightest choice."
 msgstr ""
 "Estático: o papel de parede desfocado, feito uma vez e guardado em cache. A "
 "opção mais leve."
 
-#: prefs/stylesPage.js:209
+#: prefs/stylesPage.js:211
 #, javascript-format
 msgid "Apply %s to %s"
 msgstr "Aplicar %s em %s"
@@ -1054,10 +1062,18 @@ msgid "Size of the pixels; 0 turns it off"
 msgstr "Tamanho dos pixels; 0 desliga"
 
 #: prefs/widgets.js:278
+msgid "Reading veil"
+msgstr "Véu de leitura"
+
+#: prefs/widgets.js:279
+msgid "A translucent layer on popups that keeps text readable; it grows by itself over bright windows"
+msgstr "Uma camada translúcida nos popups que mantém o texto legível; ela engrossa sozinha sobre janelas claras"
+
+#: prefs/widgets.js:283
 msgid "Text protection"
 msgstr "Proteção do texto"
 
-#: prefs/widgets.js:279
+#: prefs/widgets.js:284
 msgid ""
 "How much the glass is held back to keep the Shell’s text readable; 0 lets it "
 "be as clear as it is"
@@ -1065,135 +1081,135 @@ msgstr ""
 "Quanto o vidro é contido para manter o texto do Shell legível; 0 deixa ele "
 "tão claro quanto é"
 
-#: prefs/widgets.js:283
+#: prefs/widgets.js:288
 msgid "Order of the color effects"
 msgstr "Ordem dos efeitos de cor"
 
-#: prefs/widgets.js:284 prefs/widgets.js:286
+#: prefs/widgets.js:289 prefs/widgets.js:291
 msgid "Liquid glass"
 msgstr "Liquid glass"
 
-#: prefs/widgets.js:287
+#: prefs/widgets.js:292
 msgid "Refraction at the edges and light on the rim. Uses more GPU."
 msgstr "Refração nas bordas e luz na borda. Usa mais GPU."
 
-#: prefs/widgets.js:290
+#: prefs/widgets.js:295
 msgid "Refraction"
 msgstr "Refração"
 
-#: prefs/widgets.js:291
+#: prefs/widgets.js:296
 msgid "Bezel width"
 msgstr "Largura do bisel"
 
-#: prefs/widgets.js:291
+#: prefs/widgets.js:296
 msgid "How far the edge bends inwards"
 msgstr "Até onde a borda curva para dentro"
 
-#: prefs/widgets.js:293
+#: prefs/widgets.js:298
 msgid "Bend shape"
 msgstr "Formato da curva"
 
-#: prefs/widgets.js:293
+#: prefs/widgets.js:298
 msgid "Low: soft; high: sharp near the edge"
 msgstr "Baixo: suave; alto: forte perto da borda"
 
-#: prefs/widgets.js:295
+#: prefs/widgets.js:300
 msgid "Thickness"
 msgstr "Espessura"
 
-#: prefs/widgets.js:295
+#: prefs/widgets.js:300
 msgid "Magnifies the middle of the glass"
 msgstr "Amplia o meio do vidro"
 
-#: prefs/widgets.js:297
+#: prefs/widgets.js:302
 msgid "Rim light"
 msgstr "Luz na borda"
 
-#: prefs/widgets.js:298
+#: prefs/widgets.js:303
 msgid "Light direction"
 msgstr "Direção da luz"
 
-#: prefs/widgets.js:298
+#: prefs/widgets.js:303
 msgid "In degrees"
 msgstr "Em graus"
 
-#: prefs/widgets.js:300
+#: prefs/widgets.js:305
 msgid "Rim light width"
 msgstr "Largura da luz na borda"
 
-#: prefs/widgets.js:301
+#: prefs/widgets.js:306
 msgid "Light both sides"
 msgstr "Iluminar os dois lados"
 
-#: prefs/widgets.js:301
+#: prefs/widgets.js:306
 msgid "Also light the opposite edge"
 msgstr "Também iluminar a borda oposta"
 
-#: prefs/widgets.js:303
+#: prefs/widgets.js:308
 msgid "Specular highlight"
 msgstr "Brilho especular"
 
-#: prefs/widgets.js:304
+#: prefs/widgets.js:309
 msgid "Edge shadow"
 msgstr "Sombra na borda"
 
-#: prefs/widgets.js:305
+#: prefs/widgets.js:310
 msgid "Edge glow"
 msgstr "Brilho na borda"
 
-#: prefs/widgets.js:305
+#: prefs/widgets.js:310
 msgid "Colors behind the glass light up its edge"
 msgstr "As cores atrás do vidro iluminam a borda"
 
-#: prefs/widgets.js:307
+#: prefs/widgets.js:312
 msgid "Dispersion"
 msgstr "Dispersão"
 
-#: prefs/widgets.js:307
+#: prefs/widgets.js:312
 msgid "A rainbow fringe where the edge bends the light"
 msgstr "Uma franja de arco-íris onde a borda curva a luz"
 
-#: prefs/widgets.js:309
+#: prefs/widgets.js:314
 msgid "Sheen"
 msgstr "Reflexo"
 
-#: prefs/widgets.js:309
+#: prefs/widgets.js:314
 msgid "Soft light across the glass, from the light direction"
 msgstr "Uma luz suave sobre o vidro, vinda da direção da luz"
 
-#: prefs/widgets.js:312
+#: prefs/widgets.js:317
 msgid "Border"
 msgstr "Borda"
 
-#: prefs/widgets.js:313
+#: prefs/widgets.js:318
 msgid "Thin light border"
 msgstr "Borda fina e clara"
 
-#: prefs/widgets.js:314
+#: prefs/widgets.js:319
 msgid "Border color"
 msgstr "Cor da borda"
 
-#: prefs/widgets.js:316 prefs/widgets.js:318
+#: prefs/widgets.js:321 prefs/widgets.js:323
 msgid "Shadow"
 msgstr "Sombra"
 
-#: prefs/widgets.js:318
+#: prefs/widgets.js:323
 msgid "Only on floating glass, such as popups and the dash"
 msgstr "Só no vidro flutuante, como popups e o dash"
 
-#: prefs/widgets.js:321
+#: prefs/widgets.js:326
 msgid "Softness"
 msgstr "Suavidade"
 
-#: prefs/widgets.js:322
+#: prefs/widgets.js:327
 msgid "Spread"
 msgstr "Expansão"
 
-#: prefs/widgets.js:323
+#: prefs/widgets.js:328
 msgid "Vertical offset"
 msgstr "Deslocamento vertical"
 
-#: prefs/widgets.js:324
+#: prefs/widgets.js:329
 msgid "Shadow color"
 msgstr "Cor da sombra"
 

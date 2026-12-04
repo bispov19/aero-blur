@@ -47,14 +47,15 @@ Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático e
 ## Recursos
 
 **Estilos prontos** (página Estilos, a primeira das preferências)
+- **Padrão** (o estilo inicial): um desfoque moderado do que está atrás, escurecido, com um véu translúcido nos popups — o tom do Blur my Shell, escrito do zero para o Aero Blur.
 - **Liquid Glass:** claro e transparente, com a borda curvando a luz como uma lente, luz na borda, reflexo, dispersão e uma borda fina e clara. Recomenda o modo dinâmico, para as janelas de trás aparecerem no vidro.
-- **Vidro** (o padrão): vidro fosco claro, com um véu branco e borda iluminada.
+- **Vidro:** vidro fosco claro, com um véu branco e borda iluminada.
 - **Blur simples:** só o desfoque, transparente: no modo dinâmico as janelas de trás aparecem desfocadas, só um pouco escurecidas (brilho de 85%), sem cor, sombra, borda nem brilho.
 - **Acrílico:** desfoque forte, tom cinza e granulado visível.
 - **Fosco escuro:** vidro escuro e discreto (o visual das primeiras versões).
 - **Névoa:** muito desfocado, claro e leitoso.
 
-Cada estilo é completo: inclusive o quanto ele segura o vidro para o texto continuar legível (um Liquid Glass transparente segura pouco, um Blur simples nada). Na página **Estilos** você escolhe **onde** (popups, dock, barras, telas ou tudo), **clica num estilo** e vê na hora numa **prévia da área de trabalho inteira** (barra, dock, popup e notificação, com o lugar escolhido contornado), escolhe **estático ou dinâmico** e aplica. O estilo aplicado vira um preset, que dá para ajustar depois na página Presets.
+Cada estilo é completo, inclusive o **véu de leitura** dos popups: uma camada translúcida (escura no estilo escuro do GNOME, clara no claro) que **engrossa sozinha sobre janelas claras**. O Shell mede o brilho do que está atrás do popup e ajusta o véu para o texto continuar legível sobre qualquer janela, de forma contínua; sobre fundos escuros o vidro continua transparente. O teste do Shell abre uma janela totalmente branca atrás das configurações rápidas e confere todos os estilos. Na página **Estilos** você escolhe **onde** (popups, dock, barras, telas ou tudo), **clica num estilo** e vê na hora numa **prévia da área de trabalho inteira** (barra, dock, popup e notificação, com o lugar escolhido contornado), escolhe **estático ou dinâmico** e aplica. O estilo aplicado vira um preset, que dá para ajustar depois na página Presets.
 
 **Onde o vidro aparece** (cada um com liga/desliga próprio)
 - **Barras e docks:** barra superior (e as barras do Dash to Panel), dash da Visão geral e docks como o Dash to Dock, lista de janelas do GNOME e teclado na tela.
@@ -63,14 +64,14 @@ Cada estilo é completo: inclusive o quanto ele segura o vidro para o texto cont
 - **Nunca** em janelas de aplicativos nem nos menus internos dos apps.
 
 **Modos**
-- **Estático (padrão):** o papel de parede de cada monitor é desfocado **uma vez** e guardado em cache, e cada elemento desenha o seu pedaço. Só é refeito quando mudam o papel de parede, um monitor, a escala ou uma configuração.
-- **Dinâmico (opcional, por elemento):** desfoca o que está atrás, inclusive janelas. Com **rastreamento de dano**: enquanto nada atrás mudou e só o conteúdo do próprio popup é redesenhado (um controle deslizante, um relógio), o blur guardado é reaproveitado. Se o popup for desenhado fora da tela por um instante (animações, escurecimento), também usa o blur guardado em vez de piscar para o estático. Ao abrir, o vidro "embaça" junto com o fade.
+- **Estático (padrão nas barras, no dock e nas telas):** o papel de parede de cada monitor é desfocado **uma vez** e guardado em cache, e cada elemento desenha o seu pedaço. Só é refeito quando mudam o papel de parede, um monitor, a escala ou uma configuração.
+- **Dinâmico (padrão nos popups, opcional nos outros):** desfoca o que está atrás, inclusive janelas. Com **rastreamento de dano**: enquanto nada atrás mudou e só o conteúdo do próprio popup é redesenhado (um controle deslizante, um relógio), o blur guardado é reaproveitado. Se o popup for desenhado fora da tela por um instante (animações, escurecimento), também usa o blur guardado em vez de piscar para o estático. Ao abrir, o vidro "embaça" junto com o fade.
 
 **Aparência**
 - Cantos arredondados com borda suavizada nos **dois modos**, com **raio e cantos (todos, só os de cima, só os de baixo) por elemento**.
 - Intensidade do desfoque, brilho, **contraste**, **saturação**, cor e força da tonalidade com **modo de mistura** (normal, multiplicar, tela, sobrepor, luz suave), ruído, opacidade e pixelização, com a **ordem dos efeitos de cor** escolhida por você.
 - **Liquid glass** (desligado por padrão): refração, largura do bisel, formato da curva, espessura, luz na borda com direção e largura, luz dos dois lados, brilho especular, sombra e brilho colorido na borda.
-- **Borda** fina e clara, **sombra** grande e suave, **degradê** na barra superior e na lista de janelas, opção de **manter o fundo do tema** por cima do vidro.
+- **Borda** fina e clara, **sombra** pequena e suave, **degradê** na barra superior e na lista de janelas, opção de **manter o fundo do tema** por cima do vidro.
 - **Imagem própria** como fundo de cada popup, com encaixe (cobrir, esticar, repetir) e força da mistura com o blur.
 
 **Comportamento**
@@ -214,7 +215,7 @@ journalctl -f -o cat /usr/bin/gnome-shell
 - **Idiomas:** português e inglês. Outros idiomas precisam de tradutores.
 - **GNOME 46 a 50:** não testado; a extensão declara só o GNOME 51.
 - **Ao trocar o papel de parede**, o GNOME faz uma transição de cerca de 1 segundo; durante ela o cache é refeito a cada quadro e depois para.
-- **Tela de bloqueio e Visão geral** só têm o modo estático: atrás delas não há nada além do papel de parede.
+- **Tela de bloqueio e Visão geral** só têm o modo estático: atrás delas não há nada além do papel de parede. Nelas o vidro mantém as cores do papel de parede (pode escurecer, nunca clarear nem tingir), para abrir a Visão geral ou a grade de apps não mudar as cores.
 - **Janela de candidatos do método de entrada:** recebe o vidro só enquanto aparece (ela vive tanto quanto o Shell, e um efeito preso nela no desligamento derrubaria o Shell).
 - A extensão usa detalhes internos do GNOME 51 (como `_bannerBin`, `_switcherList`, `_viewBox` e `_dialog`). Se uma versão futura mudar algum, só aquele elemento deixa de receber vidro (aviso no log); os outros continuam.
 

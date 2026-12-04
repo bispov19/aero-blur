@@ -12,6 +12,8 @@ import System from 'system';
 // --animate: repaint a moving gradient every frame (worst case for glass
 // over it, used by the performance scenes).
 const animate = System.programArgs.includes('--animate');
+// --white: a plain white window (the hardest background for white text).
+const white = System.programArgs.includes('--white');
 
 const css = new Gtk.CssProvider();
 css.load_from_string(`
@@ -19,12 +21,24 @@ window { background: linear-gradient(135deg, #ff5f6d 0%, #ffc371 35%, #47cf73 65
 label { font-size: 64px; font-weight: 800; color: white; }
 `);
 
-const app = new Gtk.Application({application_id: 'org.example.AeroBlurTestWindow'});
+const app = new Gtk.Application({
+    application_id: white ? 'org.example.AeroBlurTestWhite' : 'org.example.AeroBlurTestWindow',
+});
 app.connect('activate', () => {
     Gtk.StyleContext.add_provider_for_display(
         imports.gi.Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
     const window = new Gtk.ApplicationWindow({application: app, title: 'Aero Blur test', default_width: 1400, default_height: 860});
-    if (animate) {
+    if (white) {
+        const area = new Gtk.DrawingArea();
+        area.set_draw_func((_area, cr, width, height) => {
+            cr.setSourceRGB(1, 1, 1);
+            cr.rectangle(0, 0, width, height);
+            cr.fill();
+        });
+        window.set_child(area);
+        window.set_title('Aero Blur white');
+        window.maximize();
+    } else if (animate) {
         const area = new Gtk.DrawingArea();
         area.set_draw_func((_area, cr, width, height) => {
             const t = (Date.now() % 4000) / 4000;

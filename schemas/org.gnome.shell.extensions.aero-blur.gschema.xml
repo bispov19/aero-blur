@@ -47,12 +47,12 @@
     <!-- Global glass style, used by every element without a preset or custom style. -->
     <key name="blur-radius" type="i">
       <range min="0" max="100"/>
-      <default>28</default>
+      <default>15</default>
       <summary>Blur intensity</summary>
     </key>
     <key name="brightness" type="d">
       <range min="0.0" max="2.0"/>
-      <default>1.05</default>
+      <default>0.6</default>
       <summary>Brightness of the blurred background</summary>
     </key>
     <key name="contrast" type="d">
@@ -62,21 +62,21 @@
     </key>
     <key name="saturation" type="d">
       <range min="0.0" max="2.0"/>
-      <default>1.25</default>
+      <default>1.0</default>
       <summary>Saturation of the blurred background</summary>
     </key>
     <key name="noise" type="d">
       <range min="0.0" max="0.5"/>
-      <default>0.02</default>
+      <default>0.0</default>
       <summary>Strength of the noise grain</summary>
     </key>
     <key name="tint-color" type="s">
-      <default>'rgb(255,255,255)'</default>
+      <default>'rgb(30,30,33)'</default>
       <summary>Tint color</summary>
     </key>
     <key name="tint-opacity" type="d">
       <range min="0.0" max="1.0"/>
-      <default>0.14</default>
+      <default>0.0</default>
       <summary>Strength of the tint color</summary>
     </key>
     <key name="tint-blend" type="s">
@@ -155,9 +155,14 @@
       <default>0.3</default>
       <summary>Colors behind the glass light up its edge</summary>
     </key>
+    <key name="veil" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.5</default>
+      <summary>Reading veil on popups: a translucent layer (dark with the dark style, light with the light style) that keeps text readable; it grows by itself over bright backgrounds</summary>
+    </key>
     <key name="text-guard" type="d">
       <range min="0.0" max="1.0"/>
-      <default>0.45</default>
+      <default>0.8</default>
       <summary>How much this style protects the readability of the Shell's text (0 is off)</summary>
     </key>
     <key name="liquid-dispersion" type="d">
@@ -171,7 +176,7 @@
       <summary>Soft light across the liquid glass, from the light direction</summary>
     </key>
     <key name="border" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Thin light border</summary>
     </key>
     <key name="border-color" type="s">
@@ -184,21 +189,21 @@
     </key>
     <key name="shadow-softness" type="i">
       <range min="0" max="400"/>
-      <default>160</default>
+      <default>24</default>
       <summary>Shadow softness</summary>
     </key>
     <key name="shadow-spread" type="i">
       <range min="0" max="200"/>
-      <default>10</default>
+      <default>0</default>
       <summary>Shadow spread</summary>
     </key>
     <key name="shadow-offset-y" type="i">
       <range min="-200" max="200"/>
-      <default>20</default>
+      <default>4</default>
       <summary>Shadow vertical offset</summary>
     </key>
     <key name="shadow-color" type="s">
-      <default>'rgba(0,0,0,0.35)'</default>
+      <default>'rgba(0,0,0,0.22)'</default>
       <summary>Shadow color</summary>
     </key>
 
@@ -361,7 +366,7 @@
       <summary>Glass on the quick settings</summary>
     </key>
     <key name="quick-settings-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the quick settings: static or dynamic</summary>
     </key>
     <key name="quick-settings-radius" type="i">
@@ -410,7 +415,7 @@
       <summary>Glass on the quick settings submenus</summary>
     </key>
     <key name="quick-settings-submenus-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the quick settings submenus: static or dynamic</summary>
     </key>
     <key name="quick-settings-submenus-radius" type="i">
@@ -459,7 +464,7 @@
       <summary>Glass on the calendar</summary>
     </key>
     <key name="calendar-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the calendar: static or dynamic</summary>
     </key>
     <key name="calendar-radius" type="i">
@@ -508,7 +513,7 @@
       <summary>Glass on the notification cards in the calendar</summary>
     </key>
     <key name="calendar-messages-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the notification cards in the calendar: static or dynamic</summary>
     </key>
     <key name="calendar-messages-radius" type="i">
@@ -557,7 +562,7 @@
       <summary>Glass on the top bar menus</summary>
     </key>
     <key name="panel-menus-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the top bar menus: static or dynamic</summary>
     </key>
     <key name="panel-menus-radius" type="i">
@@ -606,7 +611,7 @@
       <summary>Glass on the other Shell menus</summary>
     </key>
     <key name="menus-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the other Shell menus: static or dynamic</summary>
     </key>
     <key name="menus-radius" type="i">
@@ -655,7 +660,7 @@
       <summary>Glass on the notification banners</summary>
     </key>
     <key name="notifications-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the notification banners: static or dynamic</summary>
     </key>
     <key name="notifications-radius" type="i">
@@ -704,7 +709,7 @@
       <summary>Glass on the on-screen displays</summary>
     </key>
     <key name="osd-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the on-screen displays: static or dynamic</summary>
     </key>
     <key name="osd-radius" type="i">
@@ -753,7 +758,7 @@
       <summary>Glass on the Alt+Tab switchers</summary>
     </key>
     <key name="switchers-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the Alt+Tab switchers: static or dynamic</summary>
     </key>
     <key name="switchers-radius" type="i">
@@ -802,7 +807,7 @@
       <summary>Glass on the workspace switcher</summary>
     </key>
     <key name="workspace-switcher-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the workspace switcher: static or dynamic</summary>
     </key>
     <key name="workspace-switcher-radius" type="i">
@@ -851,7 +856,7 @@
       <summary>Glass on the dialogs</summary>
     </key>
     <key name="dialogs-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the dialogs: static or dynamic</summary>
     </key>
     <key name="dialogs-radius" type="i">
@@ -900,7 +905,7 @@
       <summary>Glass on the input method candidates</summary>
     </key>
     <key name="candidates-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the input method candidates: static or dynamic</summary>
     </key>
     <key name="candidates-radius" type="i">
@@ -949,7 +954,7 @@
       <summary>Glass on the window resize hint</summary>
     </key>
     <key name="resize-popup-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the window resize hint: static or dynamic</summary>
     </key>
     <key name="resize-popup-radius" type="i">

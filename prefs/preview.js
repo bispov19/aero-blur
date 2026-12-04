@@ -286,6 +286,13 @@ function drawGlass(snapshot, scene, glass, style, options) {
     snapshot.append_color(rgba(tint.r / 255, tint.g / 255, tint.b / 255, s['tint-opacity']), glass);
     snapshot.pop();
 
+    // The reading veil on popups (the Shell also thickens it by itself over
+    // bright backgrounds).
+    if (options.veilOn && (s.veil ?? 0) > 0) {
+        const veil = options.dark === false ? rgba(1, 1, 1, s.veil) : rgba(30 / 255, 30 / 255, 33 / 255, s.veil);
+        snapshot.append_color(veil, glass);
+    }
+
     if (s.noise > 0.005) {
         snapshot.push_repeat(glass, null);
         snapshot.append_texture(getNoise(s.noise), rect(glass.origin.x, glass.origin.y, 96, 96));
@@ -492,7 +499,11 @@ class AeroBlurGlassPreview extends Gtk.Widget {
         snapshot.push_rounded_clip(rounded(rect(0, 0, w, h), [12, 12, 12, 12]));
         drawWallpaper(snapshot, w, h);
         drawWindow(snapshot, scene.window);
-        drawGlass(snapshot, scene, glass, this._style, this._options);
+        drawGlass(snapshot, scene, glass, this._style, {
+            ...this._options,
+            veilOn: ['popup', 'card', 'pill'].includes(this._shape),
+            dark: this._dark,
+        });
         drawContent(this, snapshot, this._shape, glass, this._dark);
         snapshot.pop();
     }
@@ -591,7 +602,7 @@ class AeroBlurDesktopPreview extends Gtk.Widget {
             const part = this._parts[target];
             if (!part)
                 continue;
-            const options = kind === 'bar' ? part.options : {...part.options};
+            const options = {...part.options, veilOn: target === 'popups', dark: this._dark};
             if (kind === 'card')
                 options.radius = Math.min(options.radius ?? 16, 16);
             drawGlass(snapshot, scene, glass, part.style, options);

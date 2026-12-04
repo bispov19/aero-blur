@@ -11,12 +11,13 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {LOOKS, TARGETS, applyLook, currentLook, lookStyle} from '../lib/looks.js';
-import {readPresets, resolveOptions, resolveStyle} from '../lib/style.js';
+import {LOOKS, TARGETS, applyLook, currentLook, lookStyle, recommendedMode} from '../lib/looks.js';
+import {neutralize, readPresets, resolveOptions, resolveStyle} from '../lib/style.js';
 import {DesktopPreview, GlassPreview} from './preview.js';
 
 export function lookTexts() {
     return {
+        standard: [_('Standard'), _('A moderate blur of what is behind, darkened, with a translucent veil on popups: the tone of Blur my Shell.')],
         liquid: [_('Liquid Glass'), _('Clear and see-through: the edge bends the light like a lens, with a bright rim and a highlight.')],
         glass: [_('Glass'), _('Light frosted glass with a white veil and a bright border.')],
         simple: [_('Simple blur'), _('Just the blur, see-through: what is behind shows clearly, only slightly dimmed. No color, shadow or shine.')],
@@ -76,7 +77,7 @@ export function buildStylesPage({window, settings, cleanups}) {
     });
     const texts = lookTexts();
     const targets = targetTexts();
-    const state = {target: 'popups', look: 'liquid', mode: LOOKS[0].mode};
+    const state = {target: 'popups', look: 'standard', mode: recommendedMode('popups')};
     // refresh() marks buttons active, which fires their handlers: ignore those.
     let updating = false;
 
@@ -93,6 +94,7 @@ export function buildStylesPage({window, settings, cleanups}) {
         if (updating)
             return;
         state.target = value;
+        state.mode = recommendedMode(value);
         refresh();
     });
     const modes = toggleGroup([['static', _('Static (light)')], ['dynamic', _('Dynamic (real transparency)')]], value => {
@@ -131,7 +133,6 @@ export function buildStylesPage({window, settings, cleanups}) {
             if (!button.active || updating)
                 return;
             state.look = look.id;
-            state.mode = look.mode;
             refresh();
         });
         cards.push({look, button, preview});
@@ -201,9 +202,10 @@ export function buildStylesPage({window, settings, cleanups}) {
             card.button.active = card.look.id === state.look;
             card.preview.shape = SHAPE[state.target];
             card.preview.dark = scheme() === 'dark';
-            card.preview.update(lookStyle(card.look), {
+            const cardStyle = lookStyle(card.look);
+            card.preview.update(state.target === 'screens' ? neutralize(cardStyle) : cardStyle, {
                 ...resolveOptions(settings, SAMPLE[state.target]),
-                mode: staticOnly ? 'static' : card.look.mode,
+                mode: staticOnly ? 'static' : mode,
             });
         }
         apply.label = _('Apply %s to %s').format(texts[look.id][0], targets[state.target].toLowerCase());
@@ -215,8 +217,10 @@ export function buildStylesPage({window, settings, cleanups}) {
         for (const target of ['bars', 'dock', 'popups', 'screens']) {
             const element = SAMPLE[target];
             const options = resolveOptions(settings, element);
-            if (state.target === target || state.target === 'all')
-                desktop.setPart(target, chosen, {...options, mode: target === 'screens' ? 'static' : mode});
+            if (state.target === target || state.target === 'all') {
+                const shown = target === 'screens' ? neutralize({...chosen}) : chosen;
+                desktop.setPart(target, shown, {...options, mode: target === 'screens' ? 'static' : mode});
+            }
             else
                 desktop.setPart(target, resolveStyle(settings, element, scheme()), options);
         }
@@ -229,7 +233,7 @@ export function buildStylesPage({window, settings, cleanups}) {
     const inUse = currentLook(settings, 'popups');
     if (LOOKS.some(l => l.id === inUse)) {
         state.look = inUse;
-        state.mode = settings.get_string('quick-settings-mode');
+        state.mode = settings.get_string('quick-settings-mode') === 'static' ? 'static' : 'dynamic';
     }
     refresh();
     const handler = settings.connect('changed', refresh);

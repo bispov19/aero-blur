@@ -275,6 +275,11 @@ function styleSections(store) {
                 min: 0, max: 32, step: 1, store, key: 'pixelate',
             }),
             sliderRow({
+                title: _('Reading veil'),
+                subtitle: _('A translucent layer on popups that keeps text readable; it grows by itself over bright windows'),
+                min: 0, max: 1, step: 0.01, percent: true, store, key: 'veil',
+            }),
+            sliderRow({
                 title: _('Text protection'),
                 subtitle: _('How much the glass is held back to keep the Shell’s text readable; 0 lets it be as clear as it is'),
                 min: 0, max: 1, step: 0.01, percent: true, store, key: 'text-guard',

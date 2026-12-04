@@ -172,7 +172,7 @@ async function run(settings) {
         quickSettings.box.get_effect(EFFECT).mode === 'dynamic'), 'dynamic mode applies to quick settings');
     await shoot(out, 'quick-settings-dynamic', rectOf(quickSettings.box));
     quickSettings.box.queue_redraw();
-    report(await waitFor(() => quickSettings.box.get_effect(EFFECT).lastPath === 'dynamic'),
+    report(await waitFor(() => quickSettings.box.get_effect(EFFECT).lastPath?.startsWith('dynamic')),
         'the dynamic glass reads the screen behind it (also in screenshots)');
     settings.set_boolean('liquid-glass', true);
     settings.set_double('liquid-intensity', 1.0);
@@ -292,9 +292,81 @@ async function run(settings) {
         quickSettings.close();
         await sleep(300);
     }
-    report(Main.panel.get_effect(EFFECT)._options.lumaMax > 0.99 && looks.lookStyle(
-        looks.LOOKS.find(l => l.id === 'simple'))['text-guard'] === 0,
-    'the simple blur does not hold the glass back (no text guard)');
+    for (const key of settings.settings_schema.list_keys())
+        settings.reset(key);
+
+    // --- The Overview keeps the wallpaper's colors, whatever the style.
+    {
+        const liquid = looks.LOOKS.find(l => l.id === 'liquid');
+        looks.applyLook(settings, liquid, 'liquid', 'all', 'dynamic');
+        await sleep(300);
+        const overview = findAll(Main.layoutManager.overviewGroup, a => a.name === 'aero-blur-overview')[0];
+        const st = overview?.get_effect(EFFECT)?._style;
+        report(st && st.brightness <= 1 && st['tint-opacity'] === 0 && st.saturation === 1 && !st['liquid-glass'],
+            'the Overview glass never gets lighter or tinted (no color shift when opening it)');
+        for (const key of settings.settings_schema.list_keys())
+            settings.reset(key);
+    }
+
+    // --- Settings from 0.4 move on: popups become dynamic, applied styles
+    // get the reading veil.
+    {
+        const migration = await import(`file://${Main.extensionManager.lookup(UUID).path}/lib/migrate.js`);
+        settings.set_int('settings-version', 1);
+        settings.set_string('quick-settings-mode', 'static');
+        settings.set_string('presets', JSON.stringify([{id: 'look-liquid', name: 'Liquid', style: {'blur-radius': 10}}]));
+        migration.migrate(settings);
+        const migrated = JSON.parse(settings.get_string('presets'))[0];
+        report(settings.get_string('quick-settings-mode') === 'dynamic' && migrated.style.veil > 0 &&
+            settings.get_int('settings-version') === migration.SETTINGS_VERSION,
+        'settings from 0.4 are brought up to date');
+        for (const key of settings.settings_schema.list_keys())
+            settings.reset(key);
+    }
+
+    // --- Readability: every style over a plain white window stays dark
+    // enough behind the quick settings for the Shell's white text.
+    if (await startWindow('--white')) {
+        await sleep(1500);
+        const probe = `${GLib.get_user_cache_dir()}/aero-blur-probe.png`;
+        const monitor = Main.layoutManager.primaryMonitor;
+        const results = [];
+        for (const look of looks.LOOKS) {
+            looks.applyLook(settings, look, look.id, 'all', 'dynamic');
+            quickSettings.open();
+            await waitFor(() => quickSettings.box.get_effect(EFFECT)?.lastPath?.startsWith('dynamic'), 3000);
+            await sleep(700);
+            await saveArea(probe, monitor.x, monitor.y, monitor.width, monitor.height);
+            const shot = GdkPixbuf.Pixbuf.new_from_file(probe);
+            const k = shot.width / monitor.width;
+            const ext = quickSettings.box.get_transformed_extents();
+            // A band inside the glass, below the last row of controls (the
+            // padding there is where text-free glass shows).
+            const x = Math.round((ext.get_x() - monitor.x + 40) * k);
+            const y = Math.round((ext.get_y() - monitor.y + ext.get_height() - 16) * k);
+            const w = Math.round((ext.get_width() - 80) * k);
+            const band = shot.new_subpixbuf(x, y, w, Math.max(1, Math.round(4 * k)));
+            const pixels = band.get_pixels();
+            let sum = 0;
+            let count = 0;
+            for (let row = 0; row < band.height; row++) {
+                for (let col = 0; col < band.width; col++) {
+                    const i = row * band.rowstride + col * band.n_channels;
+                    sum += (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255;
+                    count++;
+                }
+            }
+            const luma = sum / count;
+            results.push(`${look.id}=${luma.toFixed(2)}`);
+            report(luma <= 0.55, `"${look.id}" over a white window keeps white text readable (glass brightness ${luma.toFixed(2)})`);
+            await shoot(out, `readable-${look.id}`, rectOf(quickSettings.box));
+            quickSettings.close();
+            await sleep(300);
+        }
+        info(`glass brightness over white: ${results.join(' ')}`);
+        global.display.list_all_windows().find(w => w.get_title() === 'Aero Blur white')?.delete(global.get_current_time());
+        await sleep(800);
+    }
     for (const key of settings.settings_schema.list_keys())
         settings.reset(key);
 
@@ -333,7 +405,8 @@ async function run(settings) {
     settings.set_string('quick-settings-mode', 'dynamic');
     await waitFor(() => fx().lastPath === 'dynamic');
     await sleep(400);
-    const inner = quickSettings.box.get_first_child();
+    // Something small changing inside the popup, like a label.
+    const inner = findAll(quickSettings.box, a => a instanceof St.Label && a.mapped && a.text)[0];
     inner?.queue_redraw();
     report(await waitFor(() => fx().lastPath === 'dynamic-kept', 2000),
         'a redraw inside the dynamic glass reuses the kept blur');

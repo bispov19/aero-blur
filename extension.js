@@ -38,7 +38,7 @@ import * as Log from './lib/log.js';
 import {migrate} from './lib/migrate.js';
 import {BackdropRegistry} from './lib/render/backdrops.js';
 import {releaseSharedResources} from './lib/render/glassEffect.js';
-import {STYLE_KEYS, resolveOptions, resolveStyle} from './lib/style.js';
+import {STYLE_KEYS, elementInfo, resolveOptions, resolveStyle} from './lib/style.js';
 
 const ELEMENT_CLASSES = [
     PanelElement, DashElement, WindowListElement, KeyboardElement,
@@ -122,18 +122,22 @@ export default class AeroBlurExtension extends Extension {
         if (this._powerPolicy() === 'static')
             options.mode = 'static';
 
-        // Text contrast guard: the Shell's dark style has light text, so the
-        // glass must not get too bright; the light style the other way round.
-        // How strongly is part of each style ("text-guard"): a clear liquid
-        // glass protects less than a frosted one.
+        // Readability. The Shell's dark style has light text, so the glass
+        // is held back from getting too bright (and the reading veil is dark);
+        // the light style the other way round. How strongly is part of each
+        // style ("text-guard"); the veil only exists on surfaces with text.
+        const style = this._styleFor(id);
+        const light = this._scheme() === 'light';
         options.lumaMax = 1;
         options.lumaMin = 0;
+        options.veilColor = light ? [1, 1, 1] : [30 / 255, 30 / 255, 33 / 255];
+        options.veilOn = elementInfo(id)?.veil === true;
         if (this._settings.get_string('text-contrast') === 'auto') {
-            const guard = Math.min(1, Math.max(0, this._styleFor(id)['text-guard'] ?? 0.45));
-            if (this._scheme() === 'light')
-                options.lumaMin = 0.6 * guard;
+            const guard = Math.min(1, Math.max(0, style['text-guard'] ?? 0.8));
+            if (light)
+                options.lumaMin = 0.65 * guard;
             else
-                options.lumaMax = 1 - 0.6 * guard;
+                options.lumaMax = 1 - 0.65 * guard;
         }
         if (GRADIENT_KEYS[id])
             options.fade = this._settings.get_string(GRADIENT_KEYS[id]);

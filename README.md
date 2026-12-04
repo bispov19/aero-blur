@@ -8,21 +8,21 @@
 | --- | --- |
 | ![Quick settings in the dynamic mode with liquid glass over an app window](store/screenshots/01-popup-glass.png) | ![The Overview on the cached, blurred wallpaper](store/screenshots/02-overview.png) |
 
-| Per-element settings |
+| Preferences with a live preview |
 | --- |
-| ![Each element with its own switch, mode, corner radius, preset and picture](store/screenshots/03-preferences.png) |
+| ![Preferences with a live preview of the glass](store/screenshots/03-preferences.png) |
 
 ## Description
 
 Aero Blur puts frosted glass on GNOME Shell's own surfaces: the top bar, the dash and docks such as Dash to Dock, Dash to Panel's bars, GNOME's window list, quick settings, the calendar, top bar menus and other Shell menus, notification banners, on-screen displays, the Alt+Tab and workspace switchers, dialogs, the Overview background, app folders, the lock screen and the screenshot tool. App windows and the menus inside apps are never blurred.
 
-By default the glass is static: each monitor's wallpaper is blurred once and kept in a cache, and every element draws its own piece of it. Nothing is redrawn while nothing changes. Any element can switch to the dynamic mode, which blurs whatever is behind it. Both modes cut rounded corners with a soft edge. Styles can be global, presets or per element.
+By default the glass is static: each monitor's wallpaper is blurred once and kept in a cache, and every element draws its own piece of it. Nothing is redrawn while nothing changes. Any element can switch to the dynamic mode, which blurs whatever is behind it and keeps its blur while nothing behind changes. Both modes cut rounded corners with a soft edge. Styles can be global, presets (with ready-made looks, and one for the light and one for the dark style) or per element, and the preferences show live previews.
 
 ---
 
 ## Em português
 
-Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático em cache** por padrão (leve) e **modo dinâmico** opcional por elemento, **cantos arredondados sem vazamento nos dois modos**, **liquid glass**, pixelização, ruído, sombra e presets. Código próprio, escrito a partir da documentação do GNOME, GJS, Mutter e Clutter.
+Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático em cache** por padrão (leve) e **modo dinâmico** opcional por elemento (com rastreamento de dano), **cantos arredondados sem vazamento nos dois modos**, **liquid glass**, modos de mistura, texto legível, presets com visuais prontos e **configurações com prévias ao vivo**. Código próprio, escrito a partir da documentação do GNOME, GJS, Mutter e Clutter.
 
 | Estático | Dinâmico | Liquid glass |
 | --- | --- | --- |
@@ -32,34 +32,48 @@ Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático e
 | --- | --- | --- |
 | ![Calendário com vidro](docs/screenshots/calendar.png) | ![Diálogo com vidro e sombra](docs/screenshots/dialog.png) | ![Tela de bloqueio com o vidro do Aero Blur](docs/screenshots/lockscreen.png) |
 
-| Preferências | Elementos | Presets | Sobre |
-| --- | --- | --- | --- |
-| ![Página Geral](docs/screenshots/preferences.png) | ![Página Elementos](docs/screenshots/elements.png) | ![Página Presets](docs/screenshots/presets.png) | ![Página Sobre](docs/screenshots/about.png) |
+| Aparência (prévia ao vivo) | Elementos (cartões de modo) | Presets (visuais prontos) |
+| --- | --- | --- |
+| ![Página Aparência](docs/screenshots/preferences.png) | ![Página Elementos](docs/screenshots/elements.png) | ![Página Presets](docs/screenshots/presets.png) |
+
+| Comportamento | Sobre |
+| --- | --- |
+| ![Página Comportamento](docs/screenshots/behavior.png) | ![Página Sobre](docs/screenshots/about.png) |
 
 ## Recursos
 
 **Onde o vidro aparece** (cada um com liga/desliga próprio)
-- **Barras e docks:** barra superior (e as barras do Dash to Panel), dash da Visão geral e docks como o Dash to Dock, lista de janelas do GNOME.
-- **Popups:** configurações rápidas, calendário, menus da barra superior, outros menus do Shell (botão direito no dash, na área de trabalho…), avisos de notificação, indicadores na tela (volume, brilho), alternadores Alt+Tab, alternador de áreas de trabalho e diálogos do Shell.
-- **Telas:** fundo da Visão geral, pastas de apps, tela de bloqueio e ferramenta de captura de tela.
+- **Barras e docks:** barra superior (e as barras do Dash to Panel), dash da Visão geral e docks como o Dash to Dock, lista de janelas do GNOME e teclado na tela.
+- **Popups:** configurações rápidas e os submenus delas (Wi-Fi, Bluetooth…), calendário e os cartões de notificação dentro dele, menus da barra superior, outros menus do Shell, avisos de notificação, indicadores na tela (volume, brilho), alternadores Alt+Tab, alternador de áreas de trabalho, diálogos do Shell (e a tela escurecida atrás deles), candidatos do método de entrada e o aviso de redimensionar janela.
+- **Telas:** fundo da Visão geral (com raio próprio para as áreas de trabalho), pastas de apps (e a grade de apps atrás da pasta aberta), tela de bloqueio, ferramenta de captura de tela e o fundo do **Coverflow Alt-Tab** (extensão).
 - **Nunca** em janelas de aplicativos nem nos menus internos dos apps.
 
 **Modos**
-- **Estático (padrão):** o papel de parede de cada monitor é desfocado **uma vez** e guardado em cache, e cada elemento desenha o seu pedaço. Só é refeito quando mudam o papel de parede, um monitor, a escala ou uma configuração. Dez elementos com o mesmo estilo custam um desfoque só.
-- **Dinâmico (opcional, por elemento):** desfoca o que está atrás, inclusive janelas. Só roda quando o Shell redesenha aquele elemento; com a tela parada, não custa nada. Usa mais CPU e GPU enquanto o que está atrás se mexe (veja a tabela).
+- **Estático (padrão):** o papel de parede de cada monitor é desfocado **uma vez** e guardado em cache, e cada elemento desenha o seu pedaço. Só é refeito quando mudam o papel de parede, um monitor, a escala ou uma configuração.
+- **Dinâmico (opcional, por elemento):** desfoca o que está atrás, inclusive janelas. Com **rastreamento de dano**: enquanto nada atrás mudou e só o conteúdo do próprio popup é redesenhado (um controle deslizante, um relógio), o blur guardado é reaproveitado. Se o popup for desenhado fora da tela por um instante (animações, escurecimento), também usa o blur guardado em vez de piscar para o estático. Ao abrir, o vidro "embaça" junto com o fade.
 
 **Aparência**
-- Cantos arredondados com borda suavizada nos **dois modos**, com **raio por elemento** (referência: 50 nas configurações rápidas e no calendário).
-- Intensidade do desfoque, brilho, cor e força da tonalidade, ruído, opacidade do vidro e **pixelização**.
-- **Liquid glass** (desligado por padrão): refração nas bordas e brilho especular, com intensidade ajustável.
-- **Borda** fina e clara opcional, com cor e transparência.
-- **Sombra** grande e suave (softness 200, spread 20, offset y 20, preta) nos elementos flutuantes, toda ajustável.
-- **Imagem própria** como fundo de cada popup (no lugar do papel de parede).
+- Cantos arredondados com borda suavizada nos **dois modos**, com **raio e cantos (todos, só os de cima, só os de baixo) por elemento**.
+- Intensidade do desfoque, brilho, **contraste**, **saturação**, cor e força da tonalidade com **modo de mistura** (normal, multiplicar, tela, sobrepor, luz suave), ruído, opacidade e pixelização, com a **ordem dos efeitos de cor** escolhida por você.
+- **Liquid glass** (desligado por padrão): refração, largura do bisel, formato da curva, espessura, luz na borda com direção e largura, luz dos dois lados, brilho especular, sombra e brilho colorido na borda.
+- **Borda** fina e clara, **sombra** grande e suave, **degradê** na barra superior e na lista de janelas, opção de **manter o fundo do tema** por cima do vidro.
+- **Imagem própria** como fundo de cada popup, com encaixe (cobrir, esticar, repetir) e força da mistura com o blur.
 
-**Configurações**
-- Valores globais, **presets** (criar a partir dos valores globais, renomear, editar, duplicar e apagar) e **estilo próprio** por elemento.
-- Botão para **restaurar o padrão**.
-- Janela em libadwaita, com as abas embaixo, em **português e inglês**.
+**Comportamento**
+- **Texto legível:** no estilo escuro o vidro nunca fica claro demais, no claro nunca escuro demais (pixel a pixel, no shader).
+- **Barra superior que reage a janelas:** fica sólida quando uma janela encosta, ou só mostra o vidro nessa hora; opção de manter o vidro na Visão geral.
+- **Estilo claro e escuro:** um preset para cada estilo do sistema, trocado sozinho.
+- **Economia de energia:** no modo de economia, manter tudo, ficar só com o vidro estático (padrão) ou tirar o vidro.
+- **Salvar e carregar** todas as configurações num arquivo de texto.
+- **Mensagens detalhadas** opcionais no log, para solução de problemas.
+- **Migração de configurações** entre versões.
+
+**Configurações com prévias**
+- Página **Aparência** com uma **prévia ao vivo** (o seu papel de parede, uma janela de exemplo e o vidro), com botões para ver como popup, barra, dock, notificação, OSD ou tela inteira, estático ou dinâmico, texto claro ou escuro.
+- Página **Elementos**: cada elemento com o modo escolhido em **dois cartões de prévia** (Estático e Dinâmico, com o custo de cada um), raio, cantos, preset, imagem e estilo próprio.
+- Página **Presets**: seis **visuais prontos** com prévia (Fosco, Cristal, Líquido, Névoa, Noite, Retrô), seus presets com miniatura, renomear, editar, duplicar, apagar, usar em todos os elementos, e os presets do estilo claro e escuro.
+- Página **Comportamento**: economia de energia, texto legível (com prévias), salvar e carregar, mensagens detalhadas.
+- Em **português e inglês**, com as abas embaixo e botão de **restaurar o padrão**.
 
 ## Desempenho
 
@@ -67,22 +81,25 @@ Medido com `scripts/perf.sh` num GNOME Shell 51 de teste na GPU desta máquina (
 
 | Configuração | Tela parada: CPU | Tela parada: GPU | Janela animada atrás: CPU | Janela animada atrás: GPU |
 | --- | --- | --- | --- | --- |
-| Aero Blur desligado | 0,5 % | 0,0 % | 6,4 % | 3,7 % |
-| Estático (padrão) | 1,0 % | 0,0 % | 6,9 % | 3,9 % |
-| Estático + liquid glass | 0,5 % | 0,0 % | 6,5 % | 3,9 % |
-| Estático + pixelização | 0,5 % | 0,0 % | 6,5 % | 3,9 % |
-| Dinâmico | 0,4 % | 0,0 % | 15,4 % | 8,2 % |
-| Dinâmico + liquid glass | 0,5 % | 0,0 % | 17,0 % | 7,2 % |
+| Aero Blur desligado | 0,6 % | 0,0 % | 6,4 % | 2,1 % |
+| Estático (padrão) | 1,0 % | 0,0 % | 7,4 % | 2,2 % |
+| Estático + liquid glass | 0,5 % | 0,0 % | 6,6 % | 2,8 % |
+| Estático + pixelização | 0,4 % | 0,0 % | 6,5 % | 2,3 % |
+| Dinâmico | 0,6 % | 0,0 % | 15,9 % | 6,5 % |
+| Dinâmico + liquid glass | 0,4 % | 0,0 % | 14,4 % | 6,8 % |
 
 - **Tela parada:** nada é redesenhado, em nenhum modo (GPU 0,0 %; a CPU fica no ruído de medição).
 - **Estático:** praticamente igual a desligado, mesmo com algo animando atrás.
-- **Dinâmico:** custa mais só enquanto o que está atrás muda a cada quadro (é por isso que é opcional e vem com aviso).
+- **Dinâmico:** custa mais só enquanto o que está atrás muda a cada quadro (é por isso que é opcional e vem com aviso). Quando só o conteúdo do popup muda, o rastreamento de dano reaproveita o blur guardado (o teste do Shell confere).
+- No **modo de economia de energia**, por padrão, o dinâmico e o liquid glass pausam sozinhos.
 
 ## Compatibilidade
 
 - GNOME Shell 51 (Fedora 45, Wayland), testado.
 - Um ou dois monitores; escala fracionária (os tamanhos seguem a escala de cada tela).
 - **Dash to Dock** e **Dash to Panel**: o vidro vai na doca e nas barras deles; testado com Dash to Dock 111 e Dash to Panel 74.
+- **Hide Top Bar** (testado com a versão 129): o vidro acompanha a barra quando ela se esconde.
+- **Coverflow Alt-Tab** (testado com a versão 92): o fundo dele vira o vidro estático do Aero Blur.
 - **Blur my Shell**: testado com ele desativado. Com os dois ativos ao mesmo tempo, os mesmos elementos ficariam com dois desfoques.
 
 ## Instalação (a partir do código-fonte)
@@ -147,7 +164,7 @@ Com dois monitores. Para a compatibilidade com Dash to Dock e Dash to Panel, bai
 AERO_TEST_SCENARIO=compat AERO_TEST_EXTRA_DIRS="/pasta/dash-to-dock /pasta/dash-to-panel" ./scripts/test-shell.sh
 ```
 
-Eles só são carregados dentro do Shell de teste; nada é instalado no seu usuário.
+O mesmo cenário aceita o Hide Top Bar e o Coverflow Alt-Tab. Eles só são carregados dentro do Shell de teste; nada é instalado no seu usuário.
 
 Logs da sessão principal:
 
@@ -161,22 +178,30 @@ journalctl -f -o cat /usr/bin/gnome-shell
 | --- | --- |
 | `extension.js` | Ponto de entrada: liga e desliga cada elemento conforme as configurações e isola os erros de cada um |
 | `lib/render/glassEffect.js` | O vidro: um `Clutter.Effect` que desenha sombra e vidro antes do próprio widget (estático e dinâmico) |
-| `lib/render/shaders.js` | Os shaders: vidro (cantos, tonalidade, ruído, pixelização, liquid glass, borda), sombra e o blur dinâmico |
+| `lib/render/shaders.js` | Os shaders: o vidro é montado na ordem de efeitos escolhida (cantos, brilho, contraste, saturação, tonalidade com mistura, ruído, pixelização, liquid glass, borda, degradê, texto legível), a sombra e o blur dinâmico |
 | `lib/render/backdrops.js` | O cache do papel de parede desfocado (um por monitor e intensidade) e as imagens próprias |
+| `lib/render/damage.js` | Rastreamento de dano: sabe quando o que está atrás do vidro pode ter mudado |
+| `lib/migrate.js` | Atualiza configurações salvas por versões anteriores |
+| `lib/log.js` | Mensagens detalhadas opcionais |
 | `lib/glassHost.js` | Põe e tira o vidro de um widget, devolvendo o estilo e o desenho fora da tela originais |
 | `lib/hooks.js` | Chamadas depois de métodos do Shell (popups que nascem ou abrem na hora), desfeitas no `disable()` |
 | `lib/elements/` | Um arquivo por grupo: `bars.js` (barra, dash, docks, lista de janelas), `popups.js` e `screens.js` |
 | `lib/style.js` | Chaves de estilo, elementos, presets e a resolução global → preset → estilo próprio |
-| `prefs.js`, `prefs/` | Janela de preferências (GTK 4 + libadwaita), uma página por arquivo |
+| `prefs.js`, `prefs/` | Janela de preferências (GTK 4 + libadwaita), uma página por arquivo; `prefs/preview.js` desenha as prévias com o GTK |
 | `tests/` | Testes automáticos e de desempenho (não entram no pacote) |
 | `store/` | Ícone, descrição e capturas para o extensions.gnome.org |
 
 ## Limitações conhecidas
 
 - **Captura de uma área ou janela com vidro dinâmico:** a ferramenta de captura do GNOME fotografa a tela inteira e depois recorta, e aí o vidro dinâmico sai certo. Programas que pedem ao Shell só um pedaço da tela recebem esse pedaço com o vidro estático.
-- **Durante a animação de abrir alguns popups** (ou quando um efeito do próprio Shell desenha o popup fora da tela, como o escurecimento das configurações rápidas com um submenu aberto), o vidro dinâmico mostra o estático por esses quadros.
+- **Quando um popup dinâmico é desenhado fora da tela** antes de ter um blur guardado (o primeiro quadro de algumas animações), ele mostra o vidro estático nesse quadro.
+- **As prévias das preferências** são desenhadas pelo GTK, não pelo Shell: parecidas, não idênticas (o liquid glass e o texto legível aparecem de forma aproximada).
+- **O rastreamento de dano** acompanha janelas, áreas de trabalho, a Visão geral, o papel de parede e os monitores. Se outra extensão animar algo atrás de um popup dinâmico sem nada disso mudar, o blur pode ficar um quadro atrasado até o próximo redesenho.
+- **Idiomas:** português e inglês. Outros idiomas precisam de tradutores.
+- **GNOME 46 a 50:** não testado; a extensão declara só o GNOME 51.
 - **Ao trocar o papel de parede**, o GNOME faz uma transição de cerca de 1 segundo; durante ela o cache é refeito a cada quadro e depois para.
 - **Tela de bloqueio e Visão geral** só têm o modo estático: atrás delas não há nada além do papel de parede.
+- **Janela de candidatos do método de entrada:** recebe o vidro só enquanto aparece (ela vive tanto quanto o Shell, e um efeito preso nela no desligamento derrubaria o Shell).
 - A extensão usa detalhes internos do GNOME 51 (como `_bannerBin`, `_switcherList`, `_viewBox` e `_dialog`). Se uma versão futura mudar algum, só aquele elemento deixa de receber vidro (aviso no log); os outros continuam.
 
 ## Créditos / Credits

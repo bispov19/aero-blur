@@ -16,11 +16,12 @@ shoot() {
     local lang="$1" out="$2"
     AERO_TEST_LANG="$lang" AERO_TEST_OUT="$out" ./scripts/test-shell.sh >/dev/null
     local prefs
-    prefs="$(AERO_PREFS_LANG="$lang" ./scripts/test-prefs.sh | sed -n 's/^Pictures: //p')"
+    prefs="$(AERO_PREFS_LANG="$lang" AERO_PREFS_EXPAND=1 AERO_PREFS_HEIGHT=900 ./scripts/test-prefs.sh | sed -n 's/^Pictures: //p')"
     cp "$prefs/dark-1.png" "$out/preferences.png"
     cp "$prefs/dark-2.png" "$out/elements.png"
     cp "$prefs/dark-3.png" "$out/presets.png"
-    cp "$prefs/dark-4.png" "$out/about.png"
+    cp "$prefs/dark-4.png" "$out/behavior.png"
+    cp "$prefs/dark-5.png" "$out/about.png"
 }
 
 echo "==> English (store/screenshots)"
@@ -30,7 +31,7 @@ mkdir -p store/screenshots
 rm -f store/screenshots/*.png
 cp "$EN/quick-settings-liquid-full.png" store/screenshots/01-popup-glass.png
 cp "$EN/overview.png" store/screenshots/02-overview.png
-cp "$EN/elements.png" store/screenshots/03-preferences.png
+cp "$EN/preferences.png" store/screenshots/03-preferences.png
 
 echo "==> Portuguese (docs/screenshots)"
 PT="$(mktemp -d)"
@@ -39,7 +40,7 @@ mkdir -p docs/screenshots
 rm -f docs/screenshots/*.png
 for name in desktop overview quick-settings-static quick-settings-dynamic quick-settings-liquid \
     quick-settings-pixelate calendar notification osd switcher dialog app-folder lockscreen \
-    window-list preferences elements presets about; do
+    window-list preferences elements presets behavior about; do
     [ -f "$PT/$name.png" ] && cp "$PT/$name.png" "docs/screenshots/$name.png"
 done
 echo "==> Done"

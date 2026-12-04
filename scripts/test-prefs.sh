@@ -29,6 +29,7 @@ for scheme in light dark; do
     GI_TYPELIB_PATH=/usr/lib64/gnome-shell/girepository-1.0:/usr/lib64/gnome-shell \
     LD_LIBRARY_PATH=/usr/lib64/gnome-shell \
     GSETTINGS_BACKEND=memory LANG="$LANG_CODE" LANGUAGE="${LANG_CODE%%.*}" \
+    AERO_PREFS_EXPAND="${AERO_PREFS_EXPAND:-}" AERO_PREFS_HEIGHT="${AERO_PREFS_HEIGHT:-}" \
         timeout 120 gjs -m "$PROJECT_DIR/tests/prefs/render.js" "$EXT" "$WORK/out" "$scheme" \
         > "$WORK/$scheme.log" 2>&1 || FAILS=$((FAILS + 1))
     grep -E '^(PASS|FAIL)' "$WORK/$scheme.log"

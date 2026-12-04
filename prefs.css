@@ -20,3 +20,24 @@
     margin: 12px 12px 4px;
     opacity: 0.75;
 }
+
+/* Live previews of the glass. */
+.aero-preview {
+    border-radius: 12px;
+}
+
+/* The two mode cards (static / dynamic) on the Elements page. */
+.aero-mode-card {
+    padding: 8px;
+    border-radius: 14px;
+}
+
+.aero-mode-card:checked {
+    box-shadow: inset 0 0 0 3px var(--accent-bg-color);
+    background-color: alpha(var(--accent-bg-color), 0.12);
+}
+
+/* Ready-made looks on the Presets page. */
+.aero-template {
+    padding: 8px;
+}

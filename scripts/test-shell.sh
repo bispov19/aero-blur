@@ -53,7 +53,11 @@ for pair in ${AERO_TEST_DCONF:-}; do dconf write "/org/gnome/shell/extensions/ae
 exec timeout 600 \${AERO_TEST_GDB:+gdb -batch -x $WORK/gdb.cmd --args} gnome-shell --headless --virtual-monitor ${AERO_TEST_MONITOR:-1920x1080} ${AERO_TEST_MONITOR2:+--virtual-monitor $AERO_TEST_MONITOR2} --wayland --no-x11
 INNER
 chmod +x "$WORK/session.sh"
-printf 'set pagination off\nset debuginfod enabled off\nset breakpoint pending on\nbreak pixman_region32_init_rect if (int)$ecx < 0 || (int)$r8d < 0\nrun\nbt 30\ncontinue\nbt 30\ncontinue\n' > "$WORK/gdb.cmd"
+if [ "${AERO_TEST_GDB:-}" = segv ]; then
+    printf 'set pagination off\nset debuginfod enabled off\nhandle SIGPIPE nostop noprint\nrun\nbt 40\ncall (void)gjs_dumpstack()\nquit\n' > "$WORK/gdb.cmd"
+else
+    printf 'set pagination off\nset debuginfod enabled off\nset breakpoint pending on\nbreak pixman_region32_init_rect if (int)$ecx < 0 || (int)$r8d < 0\nrun\nbt 30\ncontinue\nbt 30\ncontinue\n' > "$WORK/gdb.cmd"
+fi
 
 echo "==> Starting a headless GNOME Shell ($WORK)"
 env -u WAYLAND_DISPLAY -u DISPLAY \

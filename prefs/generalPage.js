@@ -9,6 +9,8 @@ import Adw from 'gi://Adw';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {readGlobalStyle, resolveOptions} from '../lib/style.js';
+import {previewGroup} from './previewControls.js';
 import {GlobalStore, addStyleGroups} from './widgets.js';
 
 function confirmReset(window, settings) {
@@ -39,9 +41,16 @@ function confirmReset(window, settings) {
  */
 export function buildGeneralPage({window, settings, cleanups}) {
     const page = new Adw.PreferencesPage({
-        title: _('General'),
-        icon_name: 'preferences-system-symbolic',
+        title: _('Appearance'),
+        icon_name: 'applications-graphics-symbolic',
     });
+
+    page.add(previewGroup({
+        settings,
+        cleanups,
+        style: () => readGlobalStyle(settings),
+        options: element => resolveOptions(settings, element),
+    }));
 
     addStyleGroups({
         page,

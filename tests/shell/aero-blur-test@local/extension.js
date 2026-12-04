@@ -160,6 +160,8 @@ async function run(settings) {
     // --- Quick settings, static.
     quickSettings.open();
     report(await waitFor(() => hasGlass(quickSettings.box)), 'quick settings get glass when opened');
+    const submenus = findAll(quickSettings._overlay ?? quickSettings.actor, a => a.has_style_class_name?.('quick-toggle-menu'));
+    report(submenus.length > 0 && submenus.every(hasGlass), `quick settings submenus get glass (${submenus.length})`);
 
     await shoot(out, 'quick-settings-static', rectOf(quickSettings.box));
 
@@ -238,6 +240,8 @@ async function run(settings) {
     dialog.setButtons([{label: 'OK', action: () => dialog.close()}]);
     dialog.open();
     report(await waitFor(() => hasGlass(dialog.dialogLayout._dialog)), 'dialogs get glass');
+    report(await waitFor(() => dialog.get_children().some(c => c.name === 'aero-blur-dialog-backdrop' &&
+        c.get_effect(EFFECT)?.mode === 'dynamic')), 'the dimmed screen behind a dialog gets dynamic glass');
     await shoot(out, 'dialog', rectOf(dialog.dialogLayout._dialog));
     dialog.close();
     await sleep(500);
@@ -257,6 +261,8 @@ async function run(settings) {
     if (folder) {
         folder.open();
         report(await waitFor(() => hasGlass(folder._dialog?._viewBox), 3000), 'app folders get glass');
+        report(await waitFor(() => folder._dialog?.child?.get_effect(EFFECT)?.mode === 'dynamic', 3000),
+            'the app grid behind an open folder gets dynamic glass');
         await shoot(out, 'app-folder');
         folder._dialog.popdown();
     } else {
@@ -271,6 +277,121 @@ async function run(settings) {
         .some(a => a.has_style_class_name?.('bottom-panel') && hasGlass(a)), 5000), 'the window list gets glass');
     await shoot(out, 'window-list');
     Main.extensionManager.disableExtension('window-list@gnome-shell-extensions.gcampax.github.com');
+
+    // --- Notification cards in the calendar (a notification was sent above).
+    dateMenu.open();
+    report(await waitFor(() => findAll(dateMenu.box, a => a.has_style_class_name?.('message')).some(hasGlass), 3000),
+        'notification cards in the calendar get glass');
+    dateMenu.close();
+    await sleep(300);
+
+    // --- Every tint blend and several effect orders compile and draw.
+    quickSettings.open();
+    await waitFor(() => hasGlass(quickSettings.box));
+    const fx = () => quickSettings.box.get_effect(EFFECT);
+    let compiled = true;
+    for (const blend of ['normal', 'multiply', 'screen', 'overlay', 'soft-light']) {
+        settings.set_string('tint-blend', blend);
+        for (const order of [['noise', 'tint', 'saturation', 'contrast', 'brightness'],
+            ['tint', 'brightness', 'noise', 'contrast', 'saturation']]) {
+            settings.set_value('effect-order', new GLib.Variant('as', order));
+            quickSettings.box.queue_redraw();
+            await sleep(120);
+            compiled &&= !fx()._failed && fx()._glassKey === `${order.join(',')}|${blend}`;
+        }
+    }
+    settings.set_boolean('liquid-glass', true);
+    settings.set_boolean('liquid-two-sided', false);
+    settings.set_string('quick-settings-corners', 'top');
+    await sleep(300);
+    compiled &&= !fx()._failed && fx()._options.corners.join() === '1,1,0,0';
+    report(compiled, 'every tint blend, effect order and corner choice compiles and draws');
+    for (const key of ['tint-blend', 'effect-order', 'liquid-glass', 'liquid-two-sided', 'quick-settings-corners'])
+        settings.reset(key);
+
+    // --- Damage tracking: a change inside the glass reuses the kept blur.
+    settings.set_string('quick-settings-mode', 'dynamic');
+    await waitFor(() => fx().lastPath === 'dynamic');
+    await sleep(400);
+    const inner = quickSettings.box.get_first_child();
+    inner?.queue_redraw();
+    report(await waitFor(() => fx().lastPath === 'dynamic-kept', 2000),
+        'a redraw inside the dynamic glass reuses the kept blur');
+    settings.reset('quick-settings-mode');
+
+    // --- Picture backgrounds, tiled.
+    const picture = `${GLib.get_user_cache_dir()}/aero-blur-test-picture.png`;
+    GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(new Uint8Array(64 * 64 * 3).map((_, i) => (i * 7) % 255)),
+        GdkPixbuf.Colorspace.RGB, false, 8, 64, 64, 64 * 3).savev(picture, 'png', [], []);
+    settings.set_string('quick-settings-image', picture);
+    settings.set_string('quick-settings-image-mode', 'tile');
+    quickSettings.box.queue_redraw();
+    report(await waitFor(() => fx().lastPath === 'image', 4000), 'a tiled picture is drawn as the background');
+    settings.reset('quick-settings-image');
+    settings.reset('quick-settings-image-mode');
+    quickSettings.close();
+    await sleep(300);
+
+    // --- Behavior: text contrast, light/dark presets, power saver.
+    const panelFx = () => Main.panel.get_effect(EFFECT);
+    report(panelFx()._options.lumaMax < 1, 'text contrast guard is on by default (dark style)');
+    settings.set_string('text-contrast', 'off');
+    report(await waitFor(() => panelFx()._options.lumaMax === 1), 'the text contrast guard can be turned off');
+    settings.reset('text-contrast');
+
+    settings.set_string('presets', JSON.stringify([{id: 'dark1', name: 'Dark', style: {'blur-radius': 9}}]));
+    settings.set_string('dark-preset', 'dark1');
+    settings.set_boolean('follow-scheme', true);
+    report(await waitFor(() => panelFx()._style['blur-radius'] === 9), 'the dark style preset applies');
+    for (const key of ['presets', 'dark-preset', 'follow-scheme'])
+        settings.reset(key);
+
+    const extension = Main.extensionManager.lookup(UUID).stateObj;
+    const realPower = extension._power;
+    extension._power = {power_saver_enabled: true, disconnectObject() {}};
+    settings.set_string('quick-settings-mode', 'dynamic');
+    settings.set_string('power-saver', 'static');
+    extension._syncAll();
+    report(extension._optionsFor('quick-settings').mode === 'static' && extension._styleFor('panel')['liquid-glass'] === false,
+        'power saver: dynamic and liquid glass pause');
+    settings.set_string('power-saver', 'off');
+    report(await waitFor(() => !hasGlass(Main.panel)), 'power saver "off": the glass goes away');
+    extension._power = realPower;
+    settings.reset('power-saver');
+    settings.reset('quick-settings-mode');
+    extension._syncAll();
+    report(await waitFor(() => hasGlass(Main.panel)), 'after power saver the glass comes back');
+
+    // --- Top bar: a window touching it.
+    settings.set_string('panel-proximity', 'solid');
+    const win = global.display.list_all_windows().find(w => w.get_title() === 'Aero Blur test');
+    win?.move_frame(true, 300, Main.panel.height);
+    report(await waitFor(() => panelFx().enabled === false && !Main.panel.has_style_class_name('aero-blur-glass'), 3000),
+        'a window touching the top bar makes it solid');
+    // Just below the bar, so it stays on screen at any size and scale.
+    win?.move_frame(true, 100, Main.panel.height + 60);
+    const glassBack = () => panelFx().enabled === true && Main.panel.has_style_class_name('aero-blur-glass');
+    let away = await waitFor(glassBack, 3000);
+    // On a small screen the window fills it and cannot move away: minimize.
+    if (!away && win) {
+        win.minimize();
+        away = await waitFor(glassBack, 3000);
+        win.unminimize();
+    }
+    report(away, 'the window moving away (or minimized) brings the glass back');
+    settings.reset('panel-proximity');
+
+    // --- Overview workspaces: our corner radius.
+    settings.set_int('overview-workspace-radius', 7);
+    Main.overview.show();
+    await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress, 4000);
+    await sleep(600);
+    const backgrounds = findAll(Main.layoutManager.overviewGroup, a => a.constructor.name.includes('WorkspaceBackground'));
+    const radii = backgrounds.map(b => b._bgManager?.backgroundActor?.content?.rounded_clip_radius);
+    report(radii.length > 0 && radii.every(r => Math.abs(r - 7) < 0.01), `workspace previews use our radius (${radii})`);
+    settings.reset('overview-workspace-radius');
+    Main.overview.hide();
+    await waitFor(() => !Main.overview.visible, 4000);
 
     // --- Per-element settings.
     settings.set_int('panel-radius', 12);

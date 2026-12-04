@@ -9,47 +9,73 @@
 // lib/elements/. An element that is switched off is never created, so it
 // adds no effects, signals or hooks. If one element fails, the error is
 // logged and the others keep working.
+//
+// Besides the settings, three things of the system change how the glass is
+// drawn, and all of them are followed by signals (no polling):
+//   - power saver mode (it can force the light static glass, or turn the
+//     glass off),
+//   - the light or dark style of the Shell (presets per style, and the
+//     direction of the text contrast guard),
+//   - the settings themselves.
+
+import Gio from 'gi://Gio';
+import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {DashElement, PanelElement, WindowListElement} from './lib/elements/bars.js';
+import {DashElement, KeyboardElement, PanelElement, WindowListElement} from './lib/elements/bars.js';
 import {
-    CalendarElement, DialogsElement, MenusElement, NotificationsElement, OsdElement,
-    PanelMenusElement, QuickSettingsElement, SwitchersElement, WorkspaceSwitcherElement,
+    CalendarElement, CalendarMessagesElement, CandidatesElement, DialogsElement, MenusElement,
+    NotificationsElement, OsdElement, PanelMenusElement, QuickSettingsElement,
+    QuickSettingsSubmenusElement, ResizePopupElement, SwitchersElement, WorkspaceSwitcherElement,
 } from './lib/elements/popups.js';
 import {
-    AppFoldersElement, LockscreenElement, OverviewElement, ScreenshotElement,
+    AppFoldersElement, CoverflowElement, LockscreenElement, OverviewElement, ScreenshotElement,
 } from './lib/elements/screens.js';
 import * as Hooks from './lib/hooks.js';
+import * as Log from './lib/log.js';
+import {migrate} from './lib/migrate.js';
 import {BackdropRegistry} from './lib/render/backdrops.js';
 import {releaseSharedResources} from './lib/render/glassEffect.js';
 import {STYLE_KEYS, resolveOptions, resolveStyle} from './lib/style.js';
 
 const ELEMENT_CLASSES = [
-    PanelElement, DashElement, WindowListElement,
-    QuickSettingsElement, CalendarElement, PanelMenusElement, MenusElement,
-    NotificationsElement, OsdElement, SwitchersElement, WorkspaceSwitcherElement,
-    DialogsElement, OverviewElement, AppFoldersElement, LockscreenElement, ScreenshotElement,
+    PanelElement, DashElement, WindowListElement, KeyboardElement,
+    QuickSettingsElement, QuickSettingsSubmenusElement, CalendarElement, CalendarMessagesElement,
+    PanelMenusElement, MenusElement, NotificationsElement, OsdElement, SwitchersElement,
+    WorkspaceSwitcherElement, DialogsElement, CandidatesElement, ResizePopupElement,
+    OverviewElement, AppFoldersElement, LockscreenElement, ScreenshotElement, CoverflowElement,
 ];
 
-const ELEMENT_KEY = /^(.+)-(enabled|mode|radius|preset|image|custom|style)$/;
+const ELEMENT_KEY =
+    /^(.+)-(enabled|mode|radius|corners|keep-theme|preset|image|image-mode|image-blend|custom|style)$/;
+const EVERYONE_KEYS = new Set(['presets', 'follow-scheme', 'light-preset', 'dark-preset',
+    'text-contrast', 'text-contrast-level', 'power-saver']);
+const GRADIENT_KEYS = {'panel': 'panel-gradient', 'window-list': 'window-list-gradient'};
 
 export default class AeroBlurExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
+        migrate(this._settings);
+        Log.setDebug(this._settings.get_boolean('debug'));
+
         this._registry = new BackdropRegistry();
         this._active = new Map();
         this._context = {
             settings: this._settings,
             registry: this._registry,
-            styleFor: id => resolveStyle(this._settings, id),
-            optionsFor: id => resolveOptions(this._settings, id),
+            styleFor: id => this._styleFor(id),
+            optionsFor: id => this._optionsFor(id),
         };
 
+        this._power = Gio.PowerProfileMonitor.dup_default();
+        this._power.connectObject('notify::power-saver-enabled', () => this._syncAll(), this);
+        St.Settings.get().connectObject('notify::color-scheme', () => this._restyleAll(), this);
+        St.ThemeContext.get_for_stage(global.stage).connectObject('changed', () => this._restyleAll(), this);
         this._settings.connectObject('changed', (_settings, key) => this._onSettingChanged(key), this);
 
-        for (const ElementClass of ELEMENT_CLASSES)
-            this._sync(ElementClass);
+        this._syncAll();
     }
 
     // This extension also runs on the lock screen ("unlock-dialog" session
@@ -57,6 +83,9 @@ export default class AeroBlurExtension extends Extension {
     // that mode only Shell surfaces get glass; nothing reads the user's data.
     disable() {
         this._settings.disconnectObject(this);
+        this._power.disconnectObject(this);
+        St.Settings.get().disconnectObject(this);
+        St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         for (const id of [...this._active.keys()])
             this._stop(id);
         Hooks.restoreAll();
@@ -64,14 +93,73 @@ export default class AeroBlurExtension extends Extension {
         this._registry = null;
         this._active = null;
         this._context = null;
+        this._power = null;
         this._settings = null;
         releaseSharedResources();
     }
 
+    /** "ignore", "static" or "off", while the system is in power saver mode. */
+    _powerPolicy() {
+        if (!this._power?.power_saver_enabled)
+            return 'ignore';
+        const policy = this._settings.get_string('power-saver');
+        return ['static', 'off'].includes(policy) ? policy : 'ignore';
+    }
+
+    _scheme() {
+        return Main.getStyleVariant() === 'light' ? 'light' : 'dark';
+    }
+
+    _styleFor(id) {
+        const style = resolveStyle(this._settings, id, this._scheme());
+        if (this._powerPolicy() === 'static')
+            style['liquid-glass'] = false;
+        return style;
+    }
+
+    _optionsFor(id) {
+        const options = resolveOptions(this._settings, id);
+        if (this._powerPolicy() === 'static')
+            options.mode = 'static';
+
+        // Text contrast guard: the Shell's dark style has light text, so the
+        // glass must not get too bright; the light style the other way round.
+        options.lumaMax = 1;
+        options.lumaMin = 0;
+        if (this._settings.get_string('text-contrast') === 'auto') {
+            const level = this._settings.get_double('text-contrast-level');
+            if (this._scheme() === 'light')
+                options.lumaMin = 0.25 + 0.5 * level;
+            else
+                options.lumaMax = 0.8 - 0.5 * level;
+        }
+        if (GRADIENT_KEYS[id])
+            options.fade = this._settings.get_string(GRADIENT_KEYS[id]);
+        return options;
+    }
+
     _onSettingChanged(key) {
-        if (key in STYLE_KEYS || key === 'presets') {
-            for (const id of this._active.keys())
-                this._updateStyle(id);
+        if (key === 'debug') {
+            Log.setDebug(this._settings.get_boolean('debug'));
+            return;
+        }
+        if (key === 'power-saver') {
+            this._syncAll();
+            return;
+        }
+        if (key in STYLE_KEYS || EVERYONE_KEYS.has(key)) {
+            this._restyleAll();
+            return;
+        }
+        const gradientOf = Object.keys(GRADIENT_KEYS).find(id => GRADIENT_KEYS[id] === key);
+        if (gradientOf) {
+            if (this._active.has(gradientOf))
+                this._updateStyle(gradientOf);
+            return;
+        }
+        const element = [...this._active.values()].find(e => e.ownsKey?.(key));
+        if (element) {
+            element.onOwnSetting(key);
             return;
         }
         const match = ELEMENT_KEY.exec(key);
@@ -87,8 +175,20 @@ export default class AeroBlurExtension extends Extension {
         }
     }
 
+    _syncAll() {
+        for (const ElementClass of ELEMENT_CLASSES)
+            this._sync(ElementClass);
+        this._restyleAll();
+    }
+
+    _restyleAll() {
+        for (const id of this._active.keys())
+            this._updateStyle(id);
+    }
+
     _sync(ElementClass) {
-        const wanted = this._settings.get_boolean(`${ElementClass.id}-enabled`);
+        const wanted = this._powerPolicy() !== 'off' &&
+            this._settings.get_boolean(`${ElementClass.id}-enabled`);
         if (wanted && !this._active.has(ElementClass.id))
             this._start(ElementClass);
         else if (!wanted && this._active.has(ElementClass.id))
@@ -100,6 +200,7 @@ export default class AeroBlurExtension extends Extension {
         try {
             element.enable();
             this._active.set(ElementClass.id, element);
+            Log.debug(`started ${ElementClass.id}`);
         } catch (e) {
             console.error(`Aero Blur: could not start "${ElementClass.id}":`, e);
             try {
@@ -115,6 +216,7 @@ export default class AeroBlurExtension extends Extension {
         this._active.delete(id);
         try {
             element.disable();
+            Log.debug(`stopped ${id}`);
         } catch (e) {
             console.error(`Aero Blur: could not stop "${id}":`, e);
         }

@@ -8,6 +8,42 @@
   <schema id="org.gnome.shell.extensions.aero-blur"
           path="/org/gnome/shell/extensions/aero-blur/">
 
+    <!-- Bookkeeping and behavior -->
+    <key name="settings-version" type="i">
+      <default>0</default>
+      <summary>Version of the saved settings</summary>
+      <description>Used to bring settings from older versions up to date. 0 means never migrated.</description>
+    </key>
+    <key name="power-saver" type="s">
+      <default>'static'</default>
+      <summary>In power saver mode: ignore, static (dynamic and liquid glass off) or off (no glass)</summary>
+    </key>
+    <key name="follow-scheme" type="b">
+      <default>false</default>
+      <summary>Pick a preset from the light or dark system style</summary>
+    </key>
+    <key name="light-preset" type="s">
+      <default>''</default>
+      <summary>Preset used with the light style (empty: the global values)</summary>
+    </key>
+    <key name="dark-preset" type="s">
+      <default>''</default>
+      <summary>Preset used with the dark style (empty: the global values)</summary>
+    </key>
+    <key name="text-contrast" type="s">
+      <default>'auto'</default>
+      <summary>Keep the text readable: auto or off</summary>
+    </key>
+    <key name="text-contrast-level" type="d">
+      <range min="0.1" max="1.0"/>
+      <default>0.5</default>
+      <summary>How much the glass is darkened or lightened to keep the text readable</summary>
+    </key>
+    <key name="debug" type="b">
+      <default>false</default>
+      <summary>Write detailed messages to the system log</summary>
+    </key>
+
     <!-- Global glass style, used by every element without a preset or custom style. -->
     <key name="blur-radius" type="i">
       <range min="0" max="100"/>
@@ -15,9 +51,19 @@
       <summary>Blur intensity</summary>
     </key>
     <key name="brightness" type="d">
-      <range min="0.0" max="1.0"/>
+      <range min="0.0" max="2.0"/>
       <default>0.75</default>
       <summary>Brightness of the blurred background</summary>
+    </key>
+    <key name="contrast" type="d">
+      <range min="0.0" max="2.0"/>
+      <default>1.0</default>
+      <summary>Contrast of the blurred background</summary>
+    </key>
+    <key name="saturation" type="d">
+      <range min="0.0" max="2.0"/>
+      <default>1.0</default>
+      <summary>Saturation of the blurred background</summary>
     </key>
     <key name="noise" type="d">
       <range min="0.0" max="0.5"/>
@@ -33,6 +79,14 @@
       <default>0.25</default>
       <summary>Strength of the tint color</summary>
     </key>
+    <key name="tint-blend" type="s">
+      <default>'normal'</default>
+      <summary>How the tint is blended: normal, multiply, screen, overlay or soft-light</summary>
+    </key>
+    <key name="effect-order" type="as">
+      <default>['brightness', 'contrast', 'saturation', 'tint', 'noise']</default>
+      <summary>Order of the color effects</summary>
+    </key>
     <key name="opacity" type="d">
       <range min="0.0" max="1.0"/>
       <default>1.0</default>
@@ -45,12 +99,61 @@
     </key>
     <key name="liquid-glass" type="b">
       <default>false</default>
-      <summary>Liquid glass: refraction at the edges and a specular rim</summary>
+      <summary>Liquid glass: refraction at the edges and light on the rim</summary>
     </key>
     <key name="liquid-intensity" type="d">
       <range min="0.0" max="1.0"/>
       <default>0.6</default>
-      <summary>Strength of the liquid glass</summary>
+      <summary>How strongly the edge bends what is behind</summary>
+    </key>
+    <key name="liquid-bezel" type="i">
+      <range min="4" max="120"/>
+      <default>24</default>
+      <summary>Width of the bending edge, in pixels</summary>
+    </key>
+    <key name="liquid-curve" type="d">
+      <range min="0.5" max="6.0"/>
+      <default>2.0</default>
+      <summary>Shape of the bend: low is soft, high is sharp</summary>
+    </key>
+    <key name="liquid-thickness" type="d">
+      <range min="0.0" max="0.4"/>
+      <default>0.08</default>
+      <summary>Magnification of the middle of the glass</summary>
+    </key>
+    <key name="liquid-glare" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.6</default>
+      <summary>Strength of the light along the rim</summary>
+    </key>
+    <key name="liquid-glare-angle" type="i">
+      <range min="-180" max="180"/>
+      <default>-60</default>
+      <summary>Direction of the light on the rim, in degrees</summary>
+    </key>
+    <key name="liquid-glare-width" type="d">
+      <range min="0.2" max="3.0"/>
+      <default>1.0</default>
+      <summary>Width of the light on the rim</summary>
+    </key>
+    <key name="liquid-two-sided" type="b">
+      <default>true</default>
+      <summary>Light the opposite edge too</summary>
+    </key>
+    <key name="liquid-specular" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.5</default>
+      <summary>Strength of the sharp white highlight</summary>
+    </key>
+    <key name="liquid-edge-shadow" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.2</default>
+      <summary>Thin dark line on the unlit edges</summary>
+    </key>
+    <key name="liquid-edge-glow" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.3</default>
+      <summary>Colors behind the glass light up its edge</summary>
     </key>
     <key name="border" type="b">
       <default>false</default>
@@ -84,10 +187,10 @@
       <summary>Shadow color</summary>
     </key>
 
-    <!-- Presets: a JSON list of {"id", "name", "style"}. -->
     <key name="presets" type="s">
       <default>'[]'</default>
       <summary>Saved presets</summary>
+      <description>A JSON list of {"id", "name", "style"}.</description>
     </key>
 
     <!-- Top bar -->
@@ -104,13 +207,30 @@
       <default>0</default>
       <summary>Corner radius of the top bar</summary>
     </key>
+    <key name="panel-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the top bar: all, top, bottom or none</summary>
+    </key>
+    <key name="panel-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the top bar over the glass</summary>
+    </key>
     <key name="panel-preset" type="s">
       <default>''</default>
       <summary>Preset used by the top bar (empty: the global values)</summary>
     </key>
     <key name="panel-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the top bar (empty: the wallpaper)</summary>
+      <summary>Picture behind the top bar (empty: the wallpaper)</summary>
+    </key>
+    <key name="panel-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the top bar: cover, stretch or tile</summary>
+    </key>
+    <key name="panel-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the top bar</summary>
     </key>
     <key name="panel-custom" type="b">
       <default>false</default>
@@ -136,13 +256,30 @@
       <default>24</default>
       <summary>Corner radius of the dash and docks</summary>
     </key>
+    <key name="dash-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the dash and docks: all, top, bottom or none</summary>
+    </key>
+    <key name="dash-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the dash and docks over the glass</summary>
+    </key>
     <key name="dash-preset" type="s">
       <default>''</default>
       <summary>Preset used by the dash and docks (empty: the global values)</summary>
     </key>
     <key name="dash-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the dash and docks (empty: the wallpaper)</summary>
+      <summary>Picture behind the dash and docks (empty: the wallpaper)</summary>
+    </key>
+    <key name="dash-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the dash and docks: cover, stretch or tile</summary>
+    </key>
+    <key name="dash-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the dash and docks</summary>
     </key>
     <key name="dash-custom" type="b">
       <default>false</default>
@@ -168,13 +305,30 @@
       <default>0</default>
       <summary>Corner radius of the window list</summary>
     </key>
+    <key name="window-list-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the window list: all, top, bottom or none</summary>
+    </key>
+    <key name="window-list-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the window list over the glass</summary>
+    </key>
     <key name="window-list-preset" type="s">
       <default>''</default>
       <summary>Preset used by the window list (empty: the global values)</summary>
     </key>
     <key name="window-list-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the window list (empty: the wallpaper)</summary>
+      <summary>Picture behind the window list (empty: the wallpaper)</summary>
+    </key>
+    <key name="window-list-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the window list: cover, stretch or tile</summary>
+    </key>
+    <key name="window-list-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the window list</summary>
     </key>
     <key name="window-list-custom" type="b">
       <default>false</default>
@@ -200,13 +354,30 @@
       <default>50</default>
       <summary>Corner radius of the quick settings</summary>
     </key>
+    <key name="quick-settings-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the quick settings: all, top, bottom or none</summary>
+    </key>
+    <key name="quick-settings-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the quick settings over the glass</summary>
+    </key>
     <key name="quick-settings-preset" type="s">
       <default>''</default>
       <summary>Preset used by the quick settings (empty: the global values)</summary>
     </key>
     <key name="quick-settings-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the quick settings (empty: the wallpaper)</summary>
+      <summary>Picture behind the quick settings (empty: the wallpaper)</summary>
+    </key>
+    <key name="quick-settings-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the quick settings: cover, stretch or tile</summary>
+    </key>
+    <key name="quick-settings-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the quick settings</summary>
     </key>
     <key name="quick-settings-custom" type="b">
       <default>false</default>
@@ -216,6 +387,55 @@
       <default>{}</default>
       <summary>Custom style of the quick settings</summary>
       <description>Only used when quick-settings-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Quick settings submenus -->
+    <key name="quick-settings-submenus-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the quick settings submenus</summary>
+    </key>
+    <key name="quick-settings-submenus-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the quick settings submenus: static or dynamic</summary>
+    </key>
+    <key name="quick-settings-submenus-radius" type="i">
+      <range min="0" max="200"/>
+      <default>24</default>
+      <summary>Corner radius of the quick settings submenus</summary>
+    </key>
+    <key name="quick-settings-submenus-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the quick settings submenus: all, top, bottom or none</summary>
+    </key>
+    <key name="quick-settings-submenus-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the quick settings submenus over the glass</summary>
+    </key>
+    <key name="quick-settings-submenus-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the quick settings submenus (empty: the global values)</summary>
+    </key>
+    <key name="quick-settings-submenus-image" type="s">
+      <default>''</default>
+      <summary>Picture behind the quick settings submenus (empty: the wallpaper)</summary>
+    </key>
+    <key name="quick-settings-submenus-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the quick settings submenus: cover, stretch or tile</summary>
+    </key>
+    <key name="quick-settings-submenus-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the quick settings submenus</summary>
+    </key>
+    <key name="quick-settings-submenus-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the quick settings submenus</summary>
+    </key>
+    <key name="quick-settings-submenus-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the quick settings submenus</summary>
+      <description>Only used when quick-settings-submenus-custom is true. Missing keys fall back to the preset or the global values.</description>
     </key>
 
     <!-- Calendar -->
@@ -232,13 +452,30 @@
       <default>50</default>
       <summary>Corner radius of the calendar</summary>
     </key>
+    <key name="calendar-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the calendar: all, top, bottom or none</summary>
+    </key>
+    <key name="calendar-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the calendar over the glass</summary>
+    </key>
     <key name="calendar-preset" type="s">
       <default>''</default>
       <summary>Preset used by the calendar (empty: the global values)</summary>
     </key>
     <key name="calendar-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the calendar (empty: the wallpaper)</summary>
+      <summary>Picture behind the calendar (empty: the wallpaper)</summary>
+    </key>
+    <key name="calendar-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the calendar: cover, stretch or tile</summary>
+    </key>
+    <key name="calendar-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the calendar</summary>
     </key>
     <key name="calendar-custom" type="b">
       <default>false</default>
@@ -248,6 +485,55 @@
       <default>{}</default>
       <summary>Custom style of the calendar</summary>
       <description>Only used when calendar-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Notification cards in the calendar -->
+    <key name="calendar-messages-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the notification cards in the calendar</summary>
+    </key>
+    <key name="calendar-messages-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the notification cards in the calendar: static or dynamic</summary>
+    </key>
+    <key name="calendar-messages-radius" type="i">
+      <range min="0" max="200"/>
+      <default>16</default>
+      <summary>Corner radius of the notification cards in the calendar</summary>
+    </key>
+    <key name="calendar-messages-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the notification cards in the calendar: all, top, bottom or none</summary>
+    </key>
+    <key name="calendar-messages-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the notification cards in the calendar over the glass</summary>
+    </key>
+    <key name="calendar-messages-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the notification cards in the calendar (empty: the global values)</summary>
+    </key>
+    <key name="calendar-messages-image" type="s">
+      <default>''</default>
+      <summary>Picture behind the notification cards in the calendar (empty: the wallpaper)</summary>
+    </key>
+    <key name="calendar-messages-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the notification cards in the calendar: cover, stretch or tile</summary>
+    </key>
+    <key name="calendar-messages-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the notification cards in the calendar</summary>
+    </key>
+    <key name="calendar-messages-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the notification cards in the calendar</summary>
+    </key>
+    <key name="calendar-messages-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the notification cards in the calendar</summary>
+      <description>Only used when calendar-messages-custom is true. Missing keys fall back to the preset or the global values.</description>
     </key>
 
     <!-- Top bar menus -->
@@ -264,13 +550,30 @@
       <default>24</default>
       <summary>Corner radius of the top bar menus</summary>
     </key>
+    <key name="panel-menus-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the top bar menus: all, top, bottom or none</summary>
+    </key>
+    <key name="panel-menus-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the top bar menus over the glass</summary>
+    </key>
     <key name="panel-menus-preset" type="s">
       <default>''</default>
       <summary>Preset used by the top bar menus (empty: the global values)</summary>
     </key>
     <key name="panel-menus-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the top bar menus (empty: the wallpaper)</summary>
+      <summary>Picture behind the top bar menus (empty: the wallpaper)</summary>
+    </key>
+    <key name="panel-menus-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the top bar menus: cover, stretch or tile</summary>
+    </key>
+    <key name="panel-menus-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the top bar menus</summary>
     </key>
     <key name="panel-menus-custom" type="b">
       <default>false</default>
@@ -296,13 +599,30 @@
       <default>20</default>
       <summary>Corner radius of the other Shell menus</summary>
     </key>
+    <key name="menus-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the other Shell menus: all, top, bottom or none</summary>
+    </key>
+    <key name="menus-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the other Shell menus over the glass</summary>
+    </key>
     <key name="menus-preset" type="s">
       <default>''</default>
       <summary>Preset used by the other Shell menus (empty: the global values)</summary>
     </key>
     <key name="menus-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the other Shell menus (empty: the wallpaper)</summary>
+      <summary>Picture behind the other Shell menus (empty: the wallpaper)</summary>
+    </key>
+    <key name="menus-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the other Shell menus: cover, stretch or tile</summary>
+    </key>
+    <key name="menus-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the other Shell menus</summary>
     </key>
     <key name="menus-custom" type="b">
       <default>false</default>
@@ -328,13 +648,30 @@
       <default>24</default>
       <summary>Corner radius of the notification banners</summary>
     </key>
+    <key name="notifications-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the notification banners: all, top, bottom or none</summary>
+    </key>
+    <key name="notifications-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the notification banners over the glass</summary>
+    </key>
     <key name="notifications-preset" type="s">
       <default>''</default>
       <summary>Preset used by the notification banners (empty: the global values)</summary>
     </key>
     <key name="notifications-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the notification banners (empty: the wallpaper)</summary>
+      <summary>Picture behind the notification banners (empty: the wallpaper)</summary>
+    </key>
+    <key name="notifications-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the notification banners: cover, stretch or tile</summary>
+    </key>
+    <key name="notifications-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the notification banners</summary>
     </key>
     <key name="notifications-custom" type="b">
       <default>false</default>
@@ -360,13 +697,30 @@
       <default>50</default>
       <summary>Corner radius of the on-screen displays</summary>
     </key>
+    <key name="osd-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the on-screen displays: all, top, bottom or none</summary>
+    </key>
+    <key name="osd-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the on-screen displays over the glass</summary>
+    </key>
     <key name="osd-preset" type="s">
       <default>''</default>
       <summary>Preset used by the on-screen displays (empty: the global values)</summary>
     </key>
     <key name="osd-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the on-screen displays (empty: the wallpaper)</summary>
+      <summary>Picture behind the on-screen displays (empty: the wallpaper)</summary>
+    </key>
+    <key name="osd-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the on-screen displays: cover, stretch or tile</summary>
+    </key>
+    <key name="osd-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the on-screen displays</summary>
     </key>
     <key name="osd-custom" type="b">
       <default>false</default>
@@ -392,13 +746,30 @@
       <default>32</default>
       <summary>Corner radius of the Alt+Tab switchers</summary>
     </key>
+    <key name="switchers-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the Alt+Tab switchers: all, top, bottom or none</summary>
+    </key>
+    <key name="switchers-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the Alt+Tab switchers over the glass</summary>
+    </key>
     <key name="switchers-preset" type="s">
       <default>''</default>
       <summary>Preset used by the Alt+Tab switchers (empty: the global values)</summary>
     </key>
     <key name="switchers-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the Alt+Tab switchers (empty: the wallpaper)</summary>
+      <summary>Picture behind the Alt+Tab switchers (empty: the wallpaper)</summary>
+    </key>
+    <key name="switchers-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the Alt+Tab switchers: cover, stretch or tile</summary>
+    </key>
+    <key name="switchers-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the Alt+Tab switchers</summary>
     </key>
     <key name="switchers-custom" type="b">
       <default>false</default>
@@ -424,13 +795,30 @@
       <default>32</default>
       <summary>Corner radius of the workspace switcher</summary>
     </key>
+    <key name="workspace-switcher-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the workspace switcher: all, top, bottom or none</summary>
+    </key>
+    <key name="workspace-switcher-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the workspace switcher over the glass</summary>
+    </key>
     <key name="workspace-switcher-preset" type="s">
       <default>''</default>
       <summary>Preset used by the workspace switcher (empty: the global values)</summary>
     </key>
     <key name="workspace-switcher-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the workspace switcher (empty: the wallpaper)</summary>
+      <summary>Picture behind the workspace switcher (empty: the wallpaper)</summary>
+    </key>
+    <key name="workspace-switcher-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the workspace switcher: cover, stretch or tile</summary>
+    </key>
+    <key name="workspace-switcher-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the workspace switcher</summary>
     </key>
     <key name="workspace-switcher-custom" type="b">
       <default>false</default>
@@ -456,13 +844,30 @@
       <default>32</default>
       <summary>Corner radius of the dialogs</summary>
     </key>
+    <key name="dialogs-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the dialogs: all, top, bottom or none</summary>
+    </key>
+    <key name="dialogs-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the dialogs over the glass</summary>
+    </key>
     <key name="dialogs-preset" type="s">
       <default>''</default>
       <summary>Preset used by the dialogs (empty: the global values)</summary>
     </key>
     <key name="dialogs-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the dialogs (empty: the wallpaper)</summary>
+      <summary>Picture behind the dialogs (empty: the wallpaper)</summary>
+    </key>
+    <key name="dialogs-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the dialogs: cover, stretch or tile</summary>
+    </key>
+    <key name="dialogs-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the dialogs</summary>
     </key>
     <key name="dialogs-custom" type="b">
       <default>false</default>
@@ -472,6 +877,153 @@
       <default>{}</default>
       <summary>Custom style of the dialogs</summary>
       <description>Only used when dialogs-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Input method candidates -->
+    <key name="candidates-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the input method candidates</summary>
+    </key>
+    <key name="candidates-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the input method candidates: static or dynamic</summary>
+    </key>
+    <key name="candidates-radius" type="i">
+      <range min="0" max="200"/>
+      <default>12</default>
+      <summary>Corner radius of the input method candidates</summary>
+    </key>
+    <key name="candidates-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the input method candidates: all, top, bottom or none</summary>
+    </key>
+    <key name="candidates-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the input method candidates over the glass</summary>
+    </key>
+    <key name="candidates-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the input method candidates (empty: the global values)</summary>
+    </key>
+    <key name="candidates-image" type="s">
+      <default>''</default>
+      <summary>Picture behind the input method candidates (empty: the wallpaper)</summary>
+    </key>
+    <key name="candidates-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the input method candidates: cover, stretch or tile</summary>
+    </key>
+    <key name="candidates-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the input method candidates</summary>
+    </key>
+    <key name="candidates-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the input method candidates</summary>
+    </key>
+    <key name="candidates-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the input method candidates</summary>
+      <description>Only used when candidates-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Window resize hint -->
+    <key name="resize-popup-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the window resize hint</summary>
+    </key>
+    <key name="resize-popup-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the window resize hint: static or dynamic</summary>
+    </key>
+    <key name="resize-popup-radius" type="i">
+      <range min="0" max="200"/>
+      <default>12</default>
+      <summary>Corner radius of the window resize hint</summary>
+    </key>
+    <key name="resize-popup-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the window resize hint: all, top, bottom or none</summary>
+    </key>
+    <key name="resize-popup-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the window resize hint over the glass</summary>
+    </key>
+    <key name="resize-popup-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the window resize hint (empty: the global values)</summary>
+    </key>
+    <key name="resize-popup-image" type="s">
+      <default>''</default>
+      <summary>Picture behind the window resize hint (empty: the wallpaper)</summary>
+    </key>
+    <key name="resize-popup-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the window resize hint: cover, stretch or tile</summary>
+    </key>
+    <key name="resize-popup-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the window resize hint</summary>
+    </key>
+    <key name="resize-popup-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the window resize hint</summary>
+    </key>
+    <key name="resize-popup-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the window resize hint</summary>
+      <description>Only used when resize-popup-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- On-screen keyboard -->
+    <key name="keyboard-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the on-screen keyboard</summary>
+    </key>
+    <key name="keyboard-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the on-screen keyboard: static or dynamic</summary>
+    </key>
+    <key name="keyboard-radius" type="i">
+      <range min="0" max="200"/>
+      <default>0</default>
+      <summary>Corner radius of the on-screen keyboard</summary>
+    </key>
+    <key name="keyboard-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the on-screen keyboard: all, top, bottom or none</summary>
+    </key>
+    <key name="keyboard-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the on-screen keyboard over the glass</summary>
+    </key>
+    <key name="keyboard-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the on-screen keyboard (empty: the global values)</summary>
+    </key>
+    <key name="keyboard-image" type="s">
+      <default>''</default>
+      <summary>Picture behind the on-screen keyboard (empty: the wallpaper)</summary>
+    </key>
+    <key name="keyboard-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the on-screen keyboard: cover, stretch or tile</summary>
+    </key>
+    <key name="keyboard-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the on-screen keyboard</summary>
+    </key>
+    <key name="keyboard-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the on-screen keyboard</summary>
+    </key>
+    <key name="keyboard-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the on-screen keyboard</summary>
+      <description>Only used when keyboard-custom is true. Missing keys fall back to the preset or the global values.</description>
     </key>
 
     <!-- Overview background -->
@@ -488,13 +1040,30 @@
       <default>0</default>
       <summary>Corner radius of the Overview background</summary>
     </key>
+    <key name="overview-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the Overview background: all, top, bottom or none</summary>
+    </key>
+    <key name="overview-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the Overview background over the glass</summary>
+    </key>
     <key name="overview-preset" type="s">
       <default>''</default>
       <summary>Preset used by the Overview background (empty: the global values)</summary>
     </key>
     <key name="overview-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the Overview background (empty: the wallpaper)</summary>
+      <summary>Picture behind the Overview background (empty: the wallpaper)</summary>
+    </key>
+    <key name="overview-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the Overview background: cover, stretch or tile</summary>
+    </key>
+    <key name="overview-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the Overview background</summary>
     </key>
     <key name="overview-custom" type="b">
       <default>false</default>
@@ -520,13 +1089,30 @@
       <default>50</default>
       <summary>Corner radius of the app folders</summary>
     </key>
+    <key name="app-folders-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the app folders: all, top, bottom or none</summary>
+    </key>
+    <key name="app-folders-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the app folders over the glass</summary>
+    </key>
     <key name="app-folders-preset" type="s">
       <default>''</default>
       <summary>Preset used by the app folders (empty: the global values)</summary>
     </key>
     <key name="app-folders-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the app folders (empty: the wallpaper)</summary>
+      <summary>Picture behind the app folders (empty: the wallpaper)</summary>
+    </key>
+    <key name="app-folders-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the app folders: cover, stretch or tile</summary>
+    </key>
+    <key name="app-folders-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the app folders</summary>
     </key>
     <key name="app-folders-custom" type="b">
       <default>false</default>
@@ -552,13 +1138,30 @@
       <default>0</default>
       <summary>Corner radius of the lock screen</summary>
     </key>
+    <key name="lockscreen-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the lock screen: all, top, bottom or none</summary>
+    </key>
+    <key name="lockscreen-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the lock screen over the glass</summary>
+    </key>
     <key name="lockscreen-preset" type="s">
       <default>''</default>
       <summary>Preset used by the lock screen (empty: the global values)</summary>
     </key>
     <key name="lockscreen-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the lock screen (empty: the wallpaper)</summary>
+      <summary>Picture behind the lock screen (empty: the wallpaper)</summary>
+    </key>
+    <key name="lockscreen-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the lock screen: cover, stretch or tile</summary>
+    </key>
+    <key name="lockscreen-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the lock screen</summary>
     </key>
     <key name="lockscreen-custom" type="b">
       <default>false</default>
@@ -584,13 +1187,30 @@
       <default>32</default>
       <summary>Corner radius of the screenshot UI</summary>
     </key>
+    <key name="screenshot-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the screenshot UI: all, top, bottom or none</summary>
+    </key>
+    <key name="screenshot-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the screenshot UI over the glass</summary>
+    </key>
     <key name="screenshot-preset" type="s">
       <default>''</default>
       <summary>Preset used by the screenshot UI (empty: the global values)</summary>
     </key>
     <key name="screenshot-image" type="s">
       <default>''</default>
-      <summary>Picture used as the background of the screenshot UI (empty: the wallpaper)</summary>
+      <summary>Picture behind the screenshot UI (empty: the wallpaper)</summary>
+    </key>
+    <key name="screenshot-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the screenshot UI: cover, stretch or tile</summary>
+    </key>
+    <key name="screenshot-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the screenshot UI</summary>
     </key>
     <key name="screenshot-custom" type="b">
       <default>false</default>
@@ -600,6 +1220,86 @@
       <default>{}</default>
       <summary>Custom style of the screenshot UI</summary>
       <description>Only used when screenshot-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Coverflow Alt-Tab background -->
+    <key name="coverflow-enabled" type="b">
+      <default>true</default>
+      <summary>Glass on the Coverflow Alt-Tab background</summary>
+    </key>
+    <key name="coverflow-mode" type="s">
+      <default>'static'</default>
+      <summary>Mode of the Coverflow Alt-Tab background: static or dynamic</summary>
+    </key>
+    <key name="coverflow-radius" type="i">
+      <range min="0" max="200"/>
+      <default>0</default>
+      <summary>Corner radius of the Coverflow Alt-Tab background</summary>
+    </key>
+    <key name="coverflow-corners" type="s">
+      <default>'all'</default>
+      <summary>Rounded corners of the Coverflow Alt-Tab background: all, top, bottom or none</summary>
+    </key>
+    <key name="coverflow-keep-theme" type="b">
+      <default>false</default>
+      <summary>Keep the theme background of the Coverflow Alt-Tab background over the glass</summary>
+    </key>
+    <key name="coverflow-preset" type="s">
+      <default>''</default>
+      <summary>Preset used by the Coverflow Alt-Tab background (empty: the global values)</summary>
+    </key>
+    <key name="coverflow-image" type="s">
+      <default>''</default>
+      <summary>Picture behind the Coverflow Alt-Tab background (empty: the wallpaper)</summary>
+    </key>
+    <key name="coverflow-image-mode" type="s">
+      <default>'cover'</default>
+      <summary>How the picture fills the Coverflow Alt-Tab background: cover, stretch or tile</summary>
+    </key>
+    <key name="coverflow-image-blend" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>1.0</default>
+      <summary>How much of the picture shows over the blur of the Coverflow Alt-Tab background</summary>
+    </key>
+    <key name="coverflow-custom" type="b">
+      <default>false</default>
+      <summary>Use a custom style for the Coverflow Alt-Tab background</summary>
+    </key>
+    <key name="coverflow-style" type="a{sv}">
+      <default>{}</default>
+      <summary>Custom style of the Coverflow Alt-Tab background</summary>
+      <description>Only used when coverflow-custom is true. Missing keys fall back to the preset or the global values.</description>
+    </key>
+
+    <!-- Element-specific options -->
+    <key name="panel-proximity" type="s">
+      <default>'off'</default>
+      <summary>When a window touches the top bar: off, solid (theme background) or glass (glass only then)</summary>
+    </key>
+    <key name="panel-in-overview" type="b">
+      <default>false</default>
+      <summary>Keep the top bar glass in the Overview</summary>
+    </key>
+    <key name="panel-gradient" type="s">
+      <default>'off'</default>
+      <summary>Fade the top bar glass: off, down or up</summary>
+    </key>
+    <key name="window-list-gradient" type="s">
+      <default>'off'</default>
+      <summary>Fade the window list glass: off, down or up</summary>
+    </key>
+    <key name="overview-workspace-radius" type="i">
+      <range min="-1" max="120"/>
+      <default>-1</default>
+      <summary>Corner radius of the workspaces in the Overview (-1: the theme)</summary>
+    </key>
+    <key name="app-folders-behind" type="b">
+      <default>true</default>
+      <summary>Blur the app grid behind an open folder</summary>
+    </key>
+    <key name="dialogs-behind" type="b">
+      <default>true</default>
+      <summary>Blur the dimmed screen behind dialogs</summary>
     </key>
   </schema>
 </schemalist>

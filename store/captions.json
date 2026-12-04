@@ -1,5 +1,5 @@
 [
   {"file": "screenshots/01-popup-glass.png", "caption": "Quick settings in the dynamic mode with liquid glass over an app window"},
   {"file": "screenshots/02-overview.png", "caption": "The Overview on the cached, blurred wallpaper, with a glass dash"},
-  {"file": "screenshots/03-preferences.png", "caption": "Each element with its own switch, mode, corner radius, preset and picture"}
+  {"file": "screenshots/03-preferences.png", "caption": "Preferences with a live preview of the glass"}
 ]

@@ -16,7 +16,8 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
-    STYLE_KEYS, readGlobalStyle, readOverrides, readPresets, writeOverride, writePresets,
+    COLOR_EFFECTS, STYLE_KEYS, TINT_BLENDS, effectOrder, readGlobalStyle, readOverrides, readPresets,
+    writeOverride, writePresets,
 } from '../lib/style.js';
 
 /** Reads and writes the global style keys. */
@@ -26,7 +27,7 @@ export class GlobalStore {
     }
 
     get(key) {
-        return this._settings.get_value(key).unpack();
+        return this._settings.get_value(key).deepUnpack();
     }
 
     set(key, value) {
@@ -163,6 +164,78 @@ function colorRow({title, subtitle, store, key, alpha = false}) {
     return {row, load};
 }
 
+function comboRow({title, subtitle, store, key, values, labels}) {
+    const row = new Adw.ComboRow({
+        title, subtitle: subtitle ?? '', use_markup: false,
+        model: Gtk.StringList.new(labels),
+    });
+    let updating = false;
+    const load = () => {
+        updating = true;
+        row.selected = Math.max(0, values.indexOf(store.get(key)));
+        updating = false;
+    };
+    row.connect('notify::selected', () => {
+        if (!updating)
+            store.set(key, values[row.selected] ?? values[0]);
+    });
+    load();
+    return {row, load};
+}
+
+export function effectNames() {
+    return {
+        brightness: _('Brightness'),
+        contrast: _('Contrast'),
+        saturation: _('Saturation'),
+        tint: _('Tint'),
+        noise: _('Noise'),
+    };
+}
+
+/**
+ * The order of the color effects: one row per effect with up and down
+ * buttons. Moving one rewrites "effect-order".
+ */
+function orderRows(store) {
+    const names = effectNames();
+    const rows = COLOR_EFFECTS.map(() => {
+        const row = new Adw.ActionRow({use_markup: false});
+        const up = new Gtk.Button({icon_name: 'go-up-symbolic', valign: Gtk.Align.CENTER, tooltip_text: _('Move up')});
+        const down = new Gtk.Button({icon_name: 'go-down-symbolic', valign: Gtk.Align.CENTER, tooltip_text: _('Move down')});
+        up.add_css_class('flat');
+        down.add_css_class('flat');
+        row.add_suffix(up);
+        row.add_suffix(down);
+        return {row, up, down};
+    });
+    const load = () => {
+        const order = effectOrder(store.get('effect-order'));
+        order.forEach((effect, index) => {
+            const {row, up, down} = rows[index];
+            row.title = `${index + 1}. ${names[effect]}`;
+            up.sensitive = index > 0;
+            down.sensitive = index < order.length - 1;
+        });
+    };
+    rows.forEach(({up, down}, index) => {
+        const move = delta => {
+            const order = effectOrder(store.get('effect-order'));
+            const [item] = order.splice(index, 1);
+            order.splice(index + delta, 0, item);
+            store.set('effect-order', order);
+        };
+        up.connect('clicked', () => move(-1));
+        down.connect('clicked', () => move(1));
+    });
+    load();
+    return rows.map(({row}, index) => ({row, load: index === 0 ? load : () => {}}));
+}
+
+function blendLabels() {
+    return [_('Normal'), _('Multiply'), _('Screen'), _('Overlay'), _('Soft light')];
+}
+
 /**
  * The style controls, in sections. Each section is [title, controls].
  *
@@ -175,8 +248,10 @@ function styleSections(store) {
             sliderRow({title: _('Blur intensity'), min: 0, max: 100, step: 1, store, key: 'blur-radius'}),
             sliderRow({
                 title: _('Brightness'), subtitle: _('Of the blurred background'),
-                min: 0, max: 1, step: 0.01, percent: true, store, key: 'brightness',
+                min: 0, max: 2, step: 0.01, percent: true, store, key: 'brightness',
             }),
+            sliderRow({title: _('Contrast'), min: 0, max: 2, step: 0.01, percent: true, store, key: 'contrast'}),
+            sliderRow({title: _('Saturation'), min: 0, max: 2, step: 0.01, percent: true, store, key: 'saturation'}),
             sliderRow({
                 title: _('Noise'), subtitle: _('A fine grain that avoids color banding'),
                 min: 0, max: 0.5, step: 0.01, percent: true, store, key: 'noise',
@@ -185,6 +260,10 @@ function styleSections(store) {
             sliderRow({
                 title: _('Tint strength'), min: 0, max: 1, step: 0.01, percent: true,
                 store, key: 'tint-opacity',
+            }),
+            comboRow({
+                title: _('Tint blend'), subtitle: _('How the tint color mixes with what is behind'),
+                store, key: 'tint-blend', values: [...TINT_BLENDS], labels: blendLabels(),
             }),
             sliderRow({
                 title: _('Glass opacity'),
@@ -196,16 +275,30 @@ function styleSections(store) {
                 min: 0, max: 32, step: 1, store, key: 'pixelate',
             }),
         ]],
+        [_('Order of the color effects'), orderRows(store)],
         [_('Liquid glass'), [
             switchRow({
                 title: _('Liquid glass'),
-                subtitle: _('Refraction at the edges and a specular rim. Uses more GPU.'),
+                subtitle: _('Refraction at the edges and light on the rim. Uses more GPU.'),
                 store, key: 'liquid-glass',
             }),
-            sliderRow({
-                title: _('Intensity'), min: 0, max: 1, step: 0.01, percent: true,
-                store, key: 'liquid-intensity',
-            }),
+            sliderRow({title: _('Refraction'), min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-intensity'}),
+            sliderRow({title: _('Bezel width'), subtitle: _('How far the edge bends inwards'),
+                min: 4, max: 120, step: 1, store, key: 'liquid-bezel'}),
+            sliderRow({title: _('Bend shape'), subtitle: _('Low: soft; high: sharp near the edge'),
+                min: 0.5, max: 6, step: 0.1, digits: 1, store, key: 'liquid-curve'}),
+            sliderRow({title: _('Thickness'), subtitle: _('Magnifies the middle of the glass'),
+                min: 0, max: 0.4, step: 0.01, percent: true, store, key: 'liquid-thickness'}),
+            sliderRow({title: _('Rim light'), min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-glare'}),
+            sliderRow({title: _('Light direction'), subtitle: _('In degrees'),
+                min: -180, max: 180, step: 1, store, key: 'liquid-glare-angle'}),
+            sliderRow({title: _('Rim light width'), min: 0.2, max: 3, step: 0.1, digits: 1, store, key: 'liquid-glare-width'}),
+            switchRow({title: _('Light both sides'), subtitle: _('Also light the opposite edge'),
+                store, key: 'liquid-two-sided'}),
+            sliderRow({title: _('Specular highlight'), min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-specular'}),
+            sliderRow({title: _('Edge shadow'), min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-edge-shadow'}),
+            sliderRow({title: _('Edge glow'), subtitle: _('Colors behind the glass light up its edge'),
+                min: 0, max: 1, step: 0.01, percent: true, store, key: 'liquid-edge-glow'}),
         ]],
         [_('Border'), [
             switchRow({title: _('Thin light border'), store, key: 'border'}),

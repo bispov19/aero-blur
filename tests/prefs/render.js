@@ -36,6 +36,7 @@ metadata.path = extensionDir;
 metadata.dir = Gio.File.new_for_path(extensionDir);
 
 const Prefs = (await import(`file://${extensionDir}/prefs.js`)).default;
+const {exportText, parseExport} = await import(`file://${extensionDir}/prefs/behaviorPage.js`);
 prefs = new Prefs(metadata);
 const settings = prefs.getSettings();
 
@@ -77,8 +78,8 @@ function findAll(widget, predicate, found = []) {
 // The controls write the settings, and settings changes reach the controls.
 function checkControls() {
     const scales = findAll(pages[0], w => w instanceof Gtk.Scale);
-    if (scales.length !== 10)
-        fail(`expected 10 sliders on the General page, found ${scales.length}`);
+    if (scales.length !== 21)
+        fail(`expected 21 sliders on the Appearance page, found ${scales.length}`);
     scales[0].set_value(33);
     if (settings.get_int('blur-radius') !== 33)
         fail('moving the intensity slider does not write blur-radius');
@@ -86,35 +87,68 @@ function checkControls() {
     if (Math.round(scales[1].get_value()) !== 50)
         fail('a brightness change does not reach its slider');
 
-    // Element page: the first element is the top bar; open its custom style.
+    // Effect order: moving the first effect down swaps it with the second.
+    const down = findAll(pages[0], w => w instanceof Gtk.Button && w.icon_name === 'go-down-symbolic')[0];
+    down?.emit('clicked');
+    const order = settings.get_value('effect-order').deepUnpack();
+    if (order[0] !== 'contrast' || order[1] !== 'brightness')
+        fail(`moving an effect down does not change the order (${order})`);
+
+    // Elements page: rows are built when opened; the first element is the
+    // top bar, and its last row is its custom style.
     settings.set_boolean('panel-custom', true);
-    const expanders = findAll(pages[1], w => w instanceof Adw.ExpanderRow);
-    if (expanders.length < 32)
-        fail(`expected an expander per element and per custom style, found ${expanders.length}`);
-    expanders.forEach(e => (e.expanded = true));
-    const elementScales = findAll(pages[1], w => w instanceof Gtk.Scale);
-    elementScales[0].set_value(61);
+    const elements = findAll(pages[1], w => w instanceof Adw.ExpanderRow);
+    if (elements.length !== 22)
+        fail(`expected one row per element, found ${elements.length}`);
+    elements.forEach(e => (e.expanded = true));
+    const customs = findAll(pages[1], w => w instanceof Adw.ExpanderRow && !elements.includes(w));
+    if (customs.length !== 22)
+        fail(`expected a custom style per element, found ${customs.length}`);
+    customs[0].expanded = true;
+    const customScale = findAll(customs[0], w => w instanceof Gtk.Scale)[0];
+    customScale?.set_value(61);
     const style = settings.get_value('panel-style').deepUnpack();
     if (style['blur-radius']?.unpack() !== 61 || settings.get_int('blur-radius') !== 33)
         fail('the top bar custom intensity is not stored apart from the global one');
+    const modeCards = findAll(pages[1], w => w instanceof Gtk.ToggleButton && w.has_css_class('aero-mode-card'));
+    modeCards[1]?.set_active(true);
+    if (settings.get_string('panel-mode') !== 'dynamic')
+        fail('clicking the dynamic preview card does not switch the mode');
 
-    // Presets page: a preset shows up and can be duplicated.
-    settings.set_string('presets', JSON.stringify([{id: 't1', name: 'Test preset', style: {}}]));
-    const presetRows = findAll(pages[2], w => w instanceof Adw.ExpanderRow && w.title === 'Test preset');
-    if (presetRows.length !== 1)
-        fail('a saved preset is not listed');
+    // Presets page: a look is added, then listed, duplicated.
+    const addLook = findAll(pages[2], w => w instanceof Gtk.Button && w.get_parent()?.has_css_class?.('aero-template'))[0];
+    addLook?.emit('clicked');
+    if (JSON.parse(settings.get_string('presets')).length !== 1)
+        fail('adding a ready-made look does not create a preset');
     const duplicate = findAll(pages[2], w => w instanceof Gtk.Button && w.icon_name === 'edit-copy-symbolic')[0];
     duplicate?.emit('clicked');
     if (JSON.parse(settings.get_string('presets')).length !== 2)
         fail('duplicating a preset does not work');
 
+    // Behavior page: the settings file round-trips.
+    settings.set_int('blur-radius', 12);
+    const {values, skipped} = parseExport(settings, exportText(settings));
+    if (skipped !== 0 || values.get('blur-radius')?.unpack() !== 12 ||
+        values.size !== settings.settings_schema.list_keys().length)
+        fail(`saving and loading the settings file does not round-trip (${values.size}, ${skipped})`);
+    else
+        print('PASS the settings file round-trips');
+    let rejected = false;
+    try {
+        parseExport(settings, 'something else');
+    } catch {
+        rejected = true;
+    }
+    if (!rejected)
+        fail('a file that is not an Aero Blur settings file is accepted');
+
     for (const key of settings.settings_schema.list_keys())
         settings.reset(key);
-    expanders.forEach(e => (e.expanded = false));
+    elements.forEach(e => (e.expanded = false));
     if (Math.round(scales[0].get_value()) !== settings.get_int('blur-radius'))
         fail('restoring defaults does not update the sliders');
     else
-        print('PASS controls, element styles and presets read and write the settings');
+        print('PASS controls, order, element styles, mode cards and presets read and write the settings');
 }
 
 function capture(i) {
@@ -125,6 +159,12 @@ function capture(i) {
     }
     const page = pages[i];
     window.set_visible_page(page);
+    // For pictures: open the first element so its preview cards show.
+    if (i === 1 && GLib.getenv('AERO_PREFS_EXPAND')) {
+        const first = findAll(page, w => w instanceof Adw.ExpanderRow)[0];
+        if (first)
+            first.expanded = true;
+    }
     const shoot = (tries = 0) => {
         const snapshot = new Gtk.Snapshot();
         new Gtk.WidgetPaintable({widget: window}).snapshot(snapshot, window.get_width(), window.get_height());

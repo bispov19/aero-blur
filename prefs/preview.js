@@ -311,36 +311,36 @@ function drawGlass(snapshot, scene, glass, style, options) {
     snapshot.pop();
 }
 
-// Light on liquid glass: a bright rim toward the light, a soft dark line on
-// the far side, a rainbow fringe, a sheen across the body and a highlight.
+// Light on liquid glass, as the Shell's shader draws it: a thin bright line
+// right on the rim (stronger on the sides facing the light), a faint inner
+// shadow on the far side, a faint split of colors at the edge, and a body
+// that stays clear (the sheen is only a whisper of light).
 function drawLiquidLight(snapshot, glass, shape, s) {
     const angle = (s['liquid-glare-angle'] ?? -60) * Math.PI / 180;
     const dx = Math.cos(angle);
     const dy = Math.sin(angle);
-    const bezel = Math.max(4, (s['liquid-bezel'] ?? 24) * 0.35);
-    const glare = s['liquid-intensity'] * (s['liquid-glare'] ?? 0.6);
+    const bezel = Math.max(4, (s['liquid-bezel'] ?? 24) * 0.5);
+    const glare = Math.min(1, s['liquid-intensity'] * (s['liquid-glare'] ?? 0.6) * 0.7);
     const width = s['liquid-glare-width'] ?? 1;
 
-    snapshot.append_inset_shadow(shape, rgba(1, 1, 1, Math.min(1, 0.75 * glare)),
-        dx * 2.5 * width, dy * 2.5 * width, 0, bezel * width);
+    // The rim: a line about 1.5 px wide toward the light (and the opposite
+    // side when the light is on both).
+    snapshot.append_inset_shadow(shape, rgba(1, 1, 1, glare), dx * 1.2 * width, dy * 1.2 * width, 0, 1.5 * width);
     if (s['liquid-two-sided'])
-        snapshot.append_inset_shadow(shape, rgba(1, 1, 1, 0.4 * glare), -dx * 2, -dy * 2, 0, bezel * 0.7);
-    else
-        snapshot.append_inset_shadow(shape, rgba(0, 0, 0, 0.35 * (s['liquid-edge-shadow'] ?? 0.2)), -dx * 2, -dy * 2, 0, bezel * 0.6);
+        snapshot.append_inset_shadow(shape, rgba(1, 1, 1, glare * 0.8), -dx * 1.2 * width, -dy * 1.2 * width, 0, 1.5 * width);
+    const shadow = s['liquid-edge-shadow'] ?? 0.2;
+    if (shadow > 0)
+        snapshot.append_inset_shadow(shape, rgba(0, 0, 0, 0.3 * shadow), -dx * 3, -dy * 3, 0, bezel);
 
     const dispersion = s['liquid-dispersion'] ?? 0;
     if (dispersion > 0) {
-        snapshot.append_inset_shadow(shape, rgba(1, 0.2, 0.3, 0.35 * dispersion), 1.5, 0, 0, 3);
-        snapshot.append_inset_shadow(shape, rgba(0.2, 0.5, 1, 0.35 * dispersion), -1.5, 0, 0, 3);
+        snapshot.append_inset_shadow(shape, rgba(1, 0.2, 0.3, 0.25 * dispersion), 1, 0, 0, 2);
+        snapshot.append_inset_shadow(shape, rgba(0.2, 0.5, 1, 0.25 * dispersion), -1, 0, 0, 2);
     }
 
-    const glow = s['liquid-edge-glow'] ?? 0;
-    if (glow > 0)
-        snapshot.append_inset_shadow(shape, rgba(1, 0.85, 0.6, 0.25 * glow), 0, 0, 1, bezel * 0.5);
-
-    snapshot.push_rounded_clip(shape);
     const sheen = s['liquid-sheen'] ?? 0;
     if (sheen > 0) {
+        snapshot.push_rounded_clip(shape);
         const from = new Graphene.Point({
             x: glass.origin.x + glass.size.width * (0.5 + 0.5 * dx),
             y: glass.origin.y + glass.size.height * (0.5 + 0.5 * dy),
@@ -350,19 +350,14 @@ function drawLiquidLight(snapshot, glass, shape, s) {
             y: glass.origin.y + glass.size.height * (0.5 - 0.5 * dy),
         });
         snapshot.append_linear_gradient(glass, to, from, [
-            new Gsk.ColorStop({offset: 0, color: rgba(1, 1, 1, 0.45 * sheen)}),
+            new Gsk.ColorStop({offset: 0, color: rgba(1, 1, 1, 0.12 * sheen)}),
             new Gsk.ColorStop({offset: 0.6, color: rgba(1, 1, 1, 0)}),
         ]);
-    }
-    const specular = s['liquid-specular'] ?? 0;
-    if (specular > 0) {
-        const band = rect(glass.origin.x + glass.size.width * 0.12, glass.origin.y + 2,
-            glass.size.width * 0.76, Math.max(3, Math.min(10, glass.size.height * 0.08)));
-        snapshot.push_blur(2);
-        snapshot.append_color(rgba(1, 1, 1, 0.5 * specular), band);
         snapshot.pop();
     }
-    snapshot.pop();
+    const specular = s['liquid-specular'] ?? 0;
+    if (specular > 0)
+        snapshot.append_inset_shadow(shape, rgba(1, 1, 1, Math.min(1, 0.6 * specular)), dx, dy, 0, 0.8);
 }
 
 function textColor(dark) {

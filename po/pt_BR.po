@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:59-0300\n"
+"POT-Creation-Date: 2026-12-04 21:08-0300\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: ViniB19\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -861,11 +861,11 @@ msgstr "Liquid Glass"
 
 #: prefs/stylesPage.js:21
 msgid ""
-"Clear and see-through: the edge bends the light like a lens, with a bright "
-"rim and a highlight."
+"Like the liquid glass of macOS: clear, no white veil, the edge bends what is "
+"behind like a lens and the light is a thin line on the rim."
 msgstr ""
-"Claro e transparente: a borda curva a luz como uma lente, com borda "
-"iluminada e reflexo."
+"Como o liquid glass do macOS: transparente, sem véu branco, a borda curva o "
+"que está atrás como uma lente e a luz é uma linha fina na borda."
 
 #: prefs/stylesPage.js:22 prefs/widgets.js:247
 msgid "Glass"
@@ -1228,6 +1228,13 @@ msgstr "Deslocamento vertical"
 #: prefs/widgets.js:329
 msgid "Shadow color"
 msgstr "Cor da sombra"
+
+#~ msgid ""
+#~ "Clear and see-through: the edge bends the light like a lens, with a "
+#~ "bright rim and a highlight."
+#~ msgstr ""
+#~ "Claro e transparente: a borda curva a luz como uma lente, com borda "
+#~ "iluminada e reflexo."
 
 #~ msgid "Strength"
 #~ msgstr "Intensidade"

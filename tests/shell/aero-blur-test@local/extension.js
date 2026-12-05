@@ -25,6 +25,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as WorkspaceSwitcherPopup from 'resource:///org/gnome/shell/ui/workspaceSwitcherPopup.js';
 
 import {runCompat} from './compat.js';
+import {runFlicker} from './flicker.js';
 import {runFolders} from './folders.js';
 import {runSiblings} from './siblings.js';
 import {runPerf} from './perf.js';
@@ -126,6 +127,39 @@ export async function shoot(out, name, rect) {
         Math.min(Math.round(h * k), full.height - cy)).savev(file, 'png', [], []);
 }
 
+/**
+ * Applies a fractional interface scale (like 133 %) to the test monitor
+ * through Mutter's display configuration, as Settings does.
+ *
+ * @param {number} wanted
+ */
+export async function useFractionalScale(wanted) {
+    const call = (method, params) => new Promise((resolve, reject) => {
+        Gio.DBus.session.call('org.gnome.Mutter.DisplayConfig', '/org/gnome/Mutter/DisplayConfig',
+            'org.gnome.Mutter.DisplayConfig', method, params, null, Gio.DBusCallFlags.NONE, -1, null,
+            (conn, res) => {
+                try {
+                    resolve(conn.call_finish(res));
+                } catch (e) {
+                    reject(e);
+                }
+            });
+    });
+    const [serial, monitors] = (await call('GetCurrentState', null)).deepUnpack();
+    const logical = [];
+    let x = 0;
+    for (const [[connector], modes] of monitors) {
+        const mode = modes.find(m => m[6]?.['is-current']?.deepUnpack?.()) ?? modes[0];
+        const scales = mode[5];
+        const scale = scales.reduce((a, b) => (Math.abs(b - wanted) < Math.abs(a - wanted) ? b : a), scales[0]);
+        logical.push([x, 0, scale, 0, logical.length === 0, [[connector, mode[0], {}]]]);
+        x += Math.round(mode[1] / scale);
+    }
+    await call('ApplyMonitorsConfig', new GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})', [serial, 1, logical, {}]));
+    await sleep(1500);
+    info(`scale ${logical.map(l => l[2]).join(', ')}`);
+}
+
 export function rectOf(actor, margin = 90) {
     const ext = actor.get_transformed_extents();
     const monitor = Main.layoutManager.primaryMonitor;
@@ -143,7 +177,14 @@ async function run(settings) {
 
     // --- Top bar and Overview at startup (the Shell starts in the Overview).
     report(hasGlass(Main.panel), 'the top bar has glass');
-    report(Main.panel.get_effect(EFFECT)?.enabled === false, 'the top bar glass steps aside in the Overview');
+    // (A monitor change before the tests, like the fractional scale, can
+    // take the Shell out of the Overview: be sure it is there.)
+    if (!Main.overview.visible) {
+        Main.overview.show();
+        await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress, 4000);
+    }
+    report(await waitFor(() => Main.panel.get_effect(EFFECT)?.enabled === false),
+        'the top bar glass steps aside in the Overview');
     const overviewGlass = findAll(Main.layoutManager.overviewGroup, a => a.name === 'aero-blur-overview');
     report(overviewGlass.length === Main.layoutManager.monitors.length && overviewGlass.every(hasGlass),
         'the Overview has one glass background per monitor');
@@ -337,9 +378,20 @@ async function run(settings) {
         settings.set_string('presets', JSON.stringify([{id: 'look-liquid', name: 'Liquid', style: {'blur-radius': 10}}]));
         migration.migrate(settings);
         const migrated = JSON.parse(settings.get_string('presets'))[0];
-        report(settings.get_string('quick-settings-mode') === 'dynamic' && migrated.style.veil > 0 &&
+        const current = looks.lookStyle(looks.LOOKS.find(l => l.id === 'liquid'));
+        report(settings.get_string('quick-settings-mode') === 'dynamic' && 'veil' in migrated.style &&
+            migrated.style['blur-radius'] === current['blur-radius'] &&
             settings.get_int('settings-version') === migration.SETTINGS_VERSION,
         'settings from 0.4 are brought up to date');
+        for (const key of settings.settings_schema.list_keys())
+            settings.reset(key);
+
+        // 0.6 → 0.7: an app folder on the global values follows the popups.
+        settings.set_int('settings-version', 3);
+        settings.set_string('quick-settings-preset', 'look-glass');
+        migration.migrate(settings);
+        report(settings.get_string('app-folders-preset') === 'look-glass',
+            'app folders take the popups\' style when updating');
         for (const key of settings.settings_schema.list_keys())
             settings.reset(key);
     }
@@ -611,11 +663,15 @@ export default class AeroBlurTest extends Extension {
             settings_schema: source.lookup('org.gnome.shell.extensions.aero-blur', false),
         });
 
-        const start = () => {
+        const start = async () => {
+            const fractional = Number(GLib.getenv('AERO_TEST_FRACTIONAL'));
+            if (fractional > 0)
+                await useFractionalScale(fractional).catch(e => info(`no fractional scale: ${e.message}`));
             const scenario = GLib.getenv('AERO_TEST_PERF') ? 'perf' : GLib.getenv('AERO_TEST_SCENARIO');
             const job = scenario === 'perf' ? runPerf(settings)
                 : scenario === 'compat' ? runCompat(settings)
                     : scenario === 'folders' ? runFolders(settings)
+                    : scenario === 'flicker' ? runFlicker(settings)
                     : scenario === 'siblings' ? runSiblings(settings) : run(settings);
             job.catch(e => report(false, `exception: ${e}\n${e.stack}`))
                 .finally(() => {

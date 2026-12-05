@@ -48,7 +48,7 @@ Vidro fosco para as superfícies do próprio GNOME Shell, com **blur estático e
 
 **Estilos prontos** (página Estilos, a primeira das preferências)
 - **Padrão** (o estilo inicial): um desfoque moderado do que está atrás, escurecido, com um véu translúcido nos popups — o tom do Blur my Shell, escrito do zero para o Aero Blur.
-- **Liquid Glass:** claro e transparente, com a borda curvando a luz como uma lente, luz na borda, reflexo, dispersão e uma borda fina e clara. Recomenda o modo dinâmico, para as janelas de trás aparecerem no vidro.
+- **Liquid Glass:** no estilo do liquid glass do macOS: transparente, sem véu nem tom branco, com pouco desfoque, a borda curvando o que está atrás como uma lente (com uma leve separação de cores) e a luz numa linha fina bem na borda, mais forte nos lados virados para a luz. Só escurece onde o que está atrás é claro demais para o texto. Recomenda o modo dinâmico, para as janelas de trás aparecerem no vidro.
 - **Vidro:** vidro fosco claro, com um véu branco e borda iluminada.
 - **Blur simples:** só o desfoque, transparente: no modo dinâmico as janelas de trás aparecem desfocadas, só um pouco escurecidas (brilho de 85%), sem cor, sombra, borda nem brilho.
 - **Acrílico:** desfoque forte, tom cinza e granulado visível.
@@ -60,7 +60,7 @@ Cada estilo é completo, inclusive o **véu de leitura** dos popups: uma camada 
 **Onde o vidro aparece** (cada um com liga/desliga próprio)
 - **Barras e docks:** barra superior (e as barras do Dash to Panel), dash da Visão geral e docks como o Dash to Dock, lista de janelas do GNOME e teclado na tela.
 - **Popups:** configurações rápidas e os submenus delas (Wi-Fi, Bluetooth…), calendário e os cartões de notificação dentro dele, menus da barra superior, outros menus do Shell, avisos de notificação, indicadores na tela (volume, brilho), alternadores Alt+Tab, alternador de áreas de trabalho, diálogos do Shell (e a tela escurecida atrás deles), candidatos do método de entrada e o aviso de redimensionar janela.
-- **Telas:** fundo da Visão geral (com raio próprio para as áreas de trabalho, os mesmos cantos arredondados em qualquer tamanho, inclusive nas miniaturas da grade de apps), pastas de apps (a pasta aberta desfoca a grade atrás dela, que fica desfocada na tela inteira, e os blocos das pastas na grade viram vidro arredondado), tela de bloqueio, ferramenta de captura de tela e o fundo do **Coverflow Alt-Tab** (extensão).
+- **Telas:** fundo da Visão geral (com raio próprio para as áreas de trabalho, os mesmos cantos arredondados em qualquer tamanho, inclusive nas miniaturas da grade de apps), pastas de apps (seguem o estilo dos popups: a pasta aberta desfoca a grade atrás dela, que fica desfocada na tela inteira, e os blocos das pastas na grade viram vidro arredondado), tela de bloqueio, ferramenta de captura de tela e o fundo do **Coverflow Alt-Tab** (extensão).
 - **Nunca** em janelas de aplicativos nem nos menus internos dos apps.
 
 **Modos**
@@ -111,7 +111,7 @@ Medido com `scripts/perf.sh` num GNOME Shell 51 de teste na GPU desta máquina (
 ## Compatibilidade
 
 - GNOME Shell 51 (Fedora 45, Wayland), testado.
-- Um ou dois monitores; escala fracionária (os tamanhos seguem a escala de cada tela).
+- Um ou dois monitores; escala fracionária (os tamanhos seguem a escala de cada tela), testada em 133 % com 2240×1400.
 - **Dash to Dock** e **Dash to Panel**: o vidro vai na doca e nas barras deles; testado com Dash to Dock 111 e Dash to Panel 74.
 - **Hide Top Bar** (testado com a versão 129): o vidro acompanha a barra quando ela se esconde.
 - **Coverflow Alt-Tab** (testado com a versão 92): o fundo dele vira o vidro estático do Aero Blur.

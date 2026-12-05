@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:59-0300\n"
+"POT-Creation-Date: 2026-12-04 21:08-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -824,8 +824,8 @@ msgstr ""
 
 #: prefs/stylesPage.js:21
 msgid ""
-"Clear and see-through: the edge bends the light like a lens, with a bright "
-"rim and a highlight."
+"Like the liquid glass of macOS: clear, no white veil, the edge bends what is "
+"behind like a lens and the light is a thin line on the rim."
 msgstr ""
 
 #: prefs/stylesPage.js:22 prefs/widgets.js:247

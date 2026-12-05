@@ -14,6 +14,7 @@
 #   AERO_TEST_EXTRA="uuid1 uuid2" ./scripts/test-shell.sh   # with your other extensions
 #   AERO_TEST_EXTRA_DIRS="/path/a /path/b" AERO_TEST_SCENARIO=compat ./scripts/test-shell.sh
 #   AERO_TEST_SCALE=2 ./scripts/test-shell.sh                # interface scale 2
+#   AERO_TEST_FRACTIONAL=1.333 ./scripts/test-shell.sh       # fractional interface scale
 #   AERO_TEST_DCONF="dash-enabled=false panel-mode='dynamic'"   # start with these settings
 #   AERO_TEST_DCONF_FILE=/some/dump.ini ./scripts/test-shell.sh  # also load a "dconf dump /" file
 
@@ -64,7 +65,7 @@ fi
 echo "==> Starting a headless GNOME Shell ($WORK)"
 env -u WAYLAND_DISPLAY -u DISPLAY \
     XDG_CONFIG_HOME="$WORK/config" XDG_DATA_HOME="$WORK/data" XDG_CACHE_HOME="$WORK/cache" \
-    AERO_TEST_OUT="${AERO_TEST_OUT:-}" AERO_TEST_PERF="${AERO_TEST_PERF:-}" AERO_TEST_SCENARIO="${AERO_TEST_SCENARIO:-}" AERO_PERF_ANIMATED="${AERO_PERF_ANIMATED:-}" AERO_PERF_SECONDS="${AERO_PERF_SECONDS:-}" AERO_TEST_GDB="${AERO_TEST_GDB:-}" \
+    AERO_TEST_OUT="${AERO_TEST_OUT:-}" AERO_TEST_PERF="${AERO_TEST_PERF:-}" AERO_TEST_SCENARIO="${AERO_TEST_SCENARIO:-}" AERO_TEST_FRACTIONAL="${AERO_TEST_FRACTIONAL:-}" AERO_PERF_ANIMATED="${AERO_PERF_ANIMATED:-}" AERO_PERF_SECONDS="${AERO_PERF_SECONDS:-}" AERO_TEST_GDB="${AERO_TEST_GDB:-}" \
     AERO_TEST_WINDOW="$PROJECT_DIR/tests/shell/window.js" SHELL_DEBUG=backtrace-warnings \
     ${AERO_TEST_LANG:+LANG=$AERO_TEST_LANG LANGUAGE=${AERO_TEST_LANG%%.*}} \
     dbus-run-session -- "$WORK/session.sh" > "$WORK/shell.log" 2>&1

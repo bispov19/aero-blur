@@ -18,7 +18,7 @@ import {DesktopPreview, GlassPreview} from './preview.js';
 export function lookTexts() {
     return {
         standard: [_('Standard'), _('A moderate blur of what is behind, darkened, with a translucent veil on popups: the tone of Blur my Shell.')],
-        liquid: [_('Liquid Glass'), _('Clear and see-through: the edge bends the light like a lens, with a bright rim and a highlight.')],
+        liquid: [_('Liquid Glass'), _('Like the liquid glass of macOS: clear, no white veil, the edge bends what is behind like a lens and the light is a thin line on the rim.')],
         glass: [_('Glass'), _('Light frosted glass with a white veil and a bright border.')],
         simple: [_('Simple blur'), _('Just the blur, see-through: what is behind shows clearly, only slightly dimmed. No color, shadow or shine.')],
         acrylic: [_('Acrylic'), _('Strong blur, a gray tone and a visible grain.')],

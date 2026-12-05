@@ -33,6 +33,7 @@ import {
 import {
     AppFoldersElement, CoverflowElement, LockscreenElement, OverviewElement, ScreenshotElement,
 } from './lib/elements/screens.js';
+import {SKIP_CLASS} from './lib/glassHost.js';
 import * as Hooks from './lib/hooks.js';
 import * as Log from './lib/log.js';
 import {migrate} from './lib/migrate.js';
@@ -56,6 +57,9 @@ const GRADIENT_KEYS = {'panel': 'panel-gradient', 'window-list': 'window-list-gr
 
 export default class AeroBlurExtension extends Extension {
     enable() {
+        // What other extensions can read (docs/COMPATIBILITY.md):
+        //   Main.extensionManager.lookup('aero-blur@bispov19')?.stateObj?.coexist
+        this.coexist = Object.freeze({version: 1, skipClass: SKIP_CLASS, glassClass: 'aero-blur-glass'});
         this._settings = this.getSettings();
         migrate(this._settings);
         Log.setDebug(this._settings.get_boolean('debug'));
@@ -95,6 +99,7 @@ export default class AeroBlurExtension extends Extension {
         this._context = null;
         this._power = null;
         this._settings = null;
+        this.coexist = null;
         releaseSharedResources();
     }
 

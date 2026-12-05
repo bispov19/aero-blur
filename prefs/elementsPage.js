@@ -253,8 +253,12 @@ function extraRows(settings, id) {
         return [spinRow(settings, 'overview-workspace-radius', _('Workspace corner radius'),
             _('-1 keeps the theme radius'), -1, 120)];
     case 'app-folders':
-        return [switchRow(settings, 'app-folders-behind', _('Blur the apps behind an open folder'),
-            _('Dynamic, only while a folder is open'))];
+        return [
+            switchRow(settings, 'app-folders-behind', _('Blur the apps behind an open folder'),
+                _('Dynamic, only while a folder is open')),
+            switchRow(settings, 'app-folders-tiles', _('Glass on the folder tiles'),
+                _('The folders in the app grid, with rounded corners')),
+        ];
     case 'dialogs':
         return [switchRow(settings, 'dialogs-behind', _('Blur the dimmed screen behind dialogs'),
             _('Dynamic, only while a dialog is open'))];

@@ -18,3 +18,22 @@
     background-image: none;
     box-shadow: none;
 }
+
+/* Folder tiles in the app grid: the glass shows through; hover, press and
+ * selection only lighten it a little (the focus ring stays the theme's). */
+.app-folder.aero-blur-glass,
+.app-folder.aero-blur-glass:focus {
+    background-color: transparent;
+}
+
+.app-folder.aero-blur-glass:hover,
+.app-folder.aero-blur-glass:focus:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.app-folder.aero-blur-glass:active,
+.app-folder.aero-blur-glass:checked,
+.app-folder.aero-blur-glass:selected,
+.app-folder.aero-blur-glass:highlighted {
+    background-color: rgba(255, 255, 255, 0.14);
+}

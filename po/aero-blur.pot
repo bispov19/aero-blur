@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:16-0300\n"
+"POT-Creation-Date: 2026-12-04 12:59-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -496,55 +496,63 @@ msgstr ""
 msgid "-1 keeps the theme radius"
 msgstr ""
 
-#: prefs/elementsPage.js:256
+#: prefs/elementsPage.js:257
 msgid "Blur the apps behind an open folder"
 msgstr ""
 
-#: prefs/elementsPage.js:257
+#: prefs/elementsPage.js:258
 msgid "Dynamic, only while a folder is open"
 msgstr ""
 
 #: prefs/elementsPage.js:259
-msgid "Blur the dimmed screen behind dialogs"
+msgid "Glass on the folder tiles"
 msgstr ""
 
 #: prefs/elementsPage.js:260
+msgid "The folders in the app grid, with rounded corners"
+msgstr ""
+
+#: prefs/elementsPage.js:263
+msgid "Blur the dimmed screen behind dialogs"
+msgstr ""
+
+#: prefs/elementsPage.js:264
 msgid "Dynamic, only while a dialog is open"
 msgstr ""
 
-#: prefs/elementsPage.js:282
+#: prefs/elementsPage.js:286
 msgid "Corner radius"
 msgstr ""
 
-#: prefs/elementsPage.js:283
+#: prefs/elementsPage.js:287
 msgid "Rounded corners"
 msgstr ""
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "All"
 msgstr ""
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "Top only"
 msgstr ""
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "Bottom only"
 msgstr ""
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "None"
 msgstr ""
 
-#: prefs/elementsPage.js:285
+#: prefs/elementsPage.js:289
 msgid "Keep the theme background"
 msgstr ""
 
-#: prefs/elementsPage.js:286
+#: prefs/elementsPage.js:290
 msgid "Draws the theme’s own background over the glass"
 msgstr ""
 
-#: prefs/elementsPage.js:307
+#: prefs/elementsPage.js:311
 msgid "Elements"
 msgstr ""
 

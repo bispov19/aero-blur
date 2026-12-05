@@ -1101,7 +1101,7 @@
       <summary>Glass on the app folders</summary>
     </key>
     <key name="app-folders-mode" type="s">
-      <default>'static'</default>
+      <default>'dynamic'</default>
       <summary>Mode of the app folders: static or dynamic</summary>
     </key>
     <key name="app-folders-radius" type="i">
@@ -1316,6 +1316,10 @@
     <key name="app-folders-behind" type="b">
       <default>true</default>
       <summary>Blur the app grid behind an open folder</summary>
+    </key>
+    <key name="app-folders-tiles" type="b">
+      <default>true</default>
+      <summary>Glass on the folder tiles in the app grid</summary>
     </key>
     <key name="dialogs-behind" type="b">
       <default>true</default>

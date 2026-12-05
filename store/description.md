@@ -8,7 +8,7 @@ Frosted glass for GNOME Shell: static and light by default, dynamic and liquid w
 
 Pick a ready-made style for the popups, the dock, the bars, the screens or everything, after seeing it on a desktop preview: Standard (the default: a moderate blur, darkened, with a translucent veil on popups, in the tone of Blur my Shell), Liquid Glass (clear, with a lens-like edge, rim light and highlight), Glass (light frosted), Simple blur (just the blur, see-through), Acrylic, Dark frosted or Mist. Each style is complete, down to a reading veil on popups that thickens by itself over bright windows, so text stays readable over any window behind it.
 
-Aero Blur puts frosted glass on GNOME Shell's own surfaces: the top bar, the dash and docks such as Dash to Dock, Dash to Panel's bars, GNOME's window list, the on-screen keyboard, quick settings and their submenus, the calendar and its notification cards, top bar menus and other Shell menus, notification banners, on-screen displays, the Alt+Tab and workspace switchers, dialogs and the dimmed screen behind them, input method candidates, the window resize hint, the Overview background, app folders and the grid behind them, the lock screen and the screenshot tool. App windows and the menus inside apps are never blurred.
+Aero Blur puts frosted glass on GNOME Shell's own surfaces: the top bar, the dash and docks such as Dash to Dock, Dash to Panel's bars, GNOME's window list, the on-screen keyboard, quick settings and their submenus, the calendar and its notification cards, top bar menus and other Shell menus, notification banners, on-screen displays, the Alt+Tab and workspace switchers, dialogs and the dimmed screen behind them, input method candidates, the window resize hint, the Overview background, app folders (the open folder blurs the grid behind it, and folder tiles become rounded glass), the lock screen and the screenshot tool. App windows and the menus inside apps are never blurred.
 
 By default the glass is static: each monitor's wallpaper is blurred once and kept in a cache, and every element draws its own piece of it. Nothing is blurred again until the wallpaper, a monitor, the scale or a setting changes, and nothing is redrawn while nothing changes. A closed popup costs nothing.
 
@@ -20,7 +20,7 @@ Styles can be global, presets (start from six ready-made looks, then create, dup
 
 Preferences in English and Brazilian Portuguese.
 
-It also works with Dash to Dock, Dash to Panel, Hide Top Bar and Coverflow Alt-Tab (whose wallpaper background becomes glass).
+It also works with Dash to Dock, Dash to Panel, Hide Top Bar and Coverflow Alt-Tab (whose wallpaper background becomes glass), and side by side with Orla Dock and AeroTask. Other extensions can ask for no glass on a widget of theirs with the aero-blur-skip style class.
 
 ## Tested on
 

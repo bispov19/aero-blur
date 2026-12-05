@@ -1,0 +1,228 @@
+// Aero Blur
+// Copyright (C) 2026 ViniB19
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// tests/shell/aero-blur-test@local/siblings.js — Aero Blur next to the
+// author's other extensions, Orla Dock and AeroTask (linked into the test
+// Shell by scripts/test-siblings.sh). Not packaged.
+//
+// Checks that every surface has exactly one glass (never Aero Blur's glass
+// on top of the glass Orla Dock or AeroTask draw themselves), that the
+// surfaces they leave plain get Aero Blur's glass, and that turning any of
+// them off and on again in any order leaves nothing behind.
+
+import GLib from 'gi://GLib';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {EFFECT, UUID, findAll, hasGlass, info, report, shoot, sleep, startWindow, waitFor} from './extension.js';
+
+export const ORLA = 'orla-dock@viniciusbispo19';
+export const AEROTASK = 'aerotask@bispov19';
+
+const OWN_GLASS = /orla|aerotask|farol/i;
+
+function describe(actor) {
+    return `${actor.constructor.name}(${actor.name ?? ''}${actor.style_class ? ` .${actor.style_class}` : ''})`;
+}
+
+/** The extension that made an actor or one of its parents, if any. */
+function ownerOf(actor) {
+    for (let a = actor; a; a = a.get_parent()) {
+        const id = `${a.name ?? ''} ${a.style_class ?? ''}`;
+        if (/orla/i.test(id) || a._orlaOwned)
+            return 'orla';
+        if (/aerotask|farol/i.test(id))
+            return 'aerotask';
+    }
+    return '';
+}
+
+/** Glass of another extension on this actor or around it. */
+function otherGlass(actor) {
+    const found = [];
+    for (let a = actor, depth = 0; a && depth < 6; a = a.get_parent(), depth++) {
+        for (const effect of a.get_effects()) {
+            if (effect.get_name() === EFFECT)
+                continue;
+            const name = `${effect.constructor.name} ${effect.get_name() ?? ''}`;
+            if (/blur|glass/i.test(name) || OWN_GLASS.test(name))
+                found.push(`${describe(a)}:${name}`);
+        }
+    }
+    for (const child of findAll(actor, c => c !== actor)) {
+        for (const effect of child.get_effects()) {
+            const name = `${effect.constructor.name} ${effect.get_name() ?? ''}`;
+            if (effect.get_name() !== EFFECT && (/blur|glass/i.test(name) || OWN_GLASS.test(name)))
+                found.push(`${describe(child)}:${name}`);
+        }
+    }
+    return found;
+}
+
+// Glass that is drawn: attached, switched on (not paused by aero-blur-skip)
+// and on screen.
+const drawn = actor => Boolean(actor?.get_effect(EFFECT)?.enabled);
+const glassed = () => findAll(global.stage, a => drawn(a) && a.mapped);
+
+function audit(label) {
+    let doubles = 0;
+    for (const actor of glassed()) {
+        const owner = ownerOf(actor);
+        const others = otherGlass(actor);
+        if (owner || others.length)
+            info(`${label}: Aero Blur glass on ${describe(actor)} owner=${owner || '-'} other=${others.join(' | ') || '-'}`);
+        if (others.length)
+            doubles++;
+    }
+    report(doubles === 0, `${label}: no glass on top of another extension's glass`);
+}
+
+async function openEach(out) {
+    const area = Main.panel.statusArea;
+    for (const [name, button] of Object.entries(area)) {
+        const menu = button?.menu;
+        if (!menu?.open || !button.mapped)
+            continue;
+        try {
+            menu.open(false);
+        } catch (e) {
+            info(`could not open ${name}: ${e.message}`);
+            continue;
+        }
+        await sleep(600);
+        if (menu.isOpen) {
+            audit(`menu ${name}`);
+            await shoot(out, `s-menu-${name.replace(/[^\w-]/g, '_')}`);
+        }
+        menu.close(false);
+        await sleep(300);
+    }
+}
+
+// Orla Dock's own menus (right click on a dock icon) are plain Shell menus:
+// they get Aero Blur's glass like every other menu.
+async function orlaMenu(out) {
+    const orla = Main.extensionManager.lookup(ORLA);
+    const dock = orla?.stateObj?._manager?.docks?.[0];
+    const item = dock ? [...dock._items.values()].find(i => i.app) : null;
+    if (!item) {
+        info('Orla Dock: no app icon to open a menu on; skipped');
+        return;
+    }
+    const {AppMenu} = await import(`file://${orla.path}/lib/appMenu.js`);
+    dock.openMenu(item, new AppMenu(item));
+    await sleep(700);
+    report(hasGlass(dock._menu?.box) && dock._menu.box.get_effect(EFFECT).enabled,
+        'Orla Dock: its app menu gets Aero Blur glass');
+    audit('Orla Dock menu');
+    await shoot(out, 's-orla-menu');
+    dock._menu?.close();
+    await sleep(500);
+}
+
+// AeroTask: where it draws its own glass (the bar in its own styles, menus
+// with the Farol look), it puts "aero-blur-skip" and Aero Blur steps back.
+async function aeroTaskContract(settings) {
+    const task = Main.extensionManager.lookup(AEROTASK);
+    if (task?.state !== 1) {
+        info('AeroTask is not running; contract skipped');
+        return;
+    }
+    const taskSettings = task.stateObj.getSettings();
+    const before = {style: taskSettings.get_string('panel-style'), farol: taskSettings.get_boolean('farol-menus')};
+    const panelOn = settings.get_boolean('panel-enabled');
+    settings.set_boolean('panel-enabled', true);
+    await sleep(500);
+
+    for (const style of ['glass', 'black', 'transparent']) {
+        taskSettings.set_string('panel-style', style);
+        report(await waitFor(() => Main.panel.has_style_class_name('aero-blur-skip') &&
+            !Main.panel.get_effect(EFFECT)?.enabled && !Main.panel.has_style_class_name('aero-blur-glass')),
+        `AeroTask bar "${style}": Aero Blur steps back`);
+    }
+    taskSettings.set_string('panel-style', 'gnome');
+    report(await waitFor(() => !Main.panel.has_style_class_name('aero-blur-skip') &&
+        Main.panel.get_effect(EFFECT)?.enabled), 'AeroTask bar "gnome": the bar gets Aero Blur glass');
+
+    // Turning the Farol look on or off rebuilds AeroTask's bar: look the
+    // clock up again each time.
+    const clockMenu = () => Main.panel.statusArea['aerotask-menu-clock']?.menu ?? null;
+    const tryMenu = async (farol, expectSkip, text) => {
+        taskSettings.set_boolean('farol-menus', farol);
+        await sleep(1200);
+        const menu = clockMenu();
+        if (!menu) {
+            info(`AeroTask clock not found (${text}); skipped`);
+            return;
+        }
+        menu.open(false);
+        await sleep(800);
+        const box = menu.box;
+        report(box.has_style_class_name('aero-blur-skip') === expectSkip &&
+            Boolean(box.get_effect(EFFECT)?.enabled) === !expectSkip, text);
+        menu.close(false);
+        await sleep(400);
+    };
+    await tryMenu(true, true, 'AeroTask Farol menus: one glass (its own)');
+    await tryMenu(false, false, 'AeroTask plain menus: Aero Blur glass');
+
+    taskSettings.set_string('panel-style', before.style);
+    taskSettings.set_boolean('farol-menus', before.farol);
+    settings.set_boolean('panel-enabled', panelOn);
+    await sleep(500);
+}
+
+export async function runSiblings(settings) {
+    const out = GLib.getenv('AERO_TEST_OUT');
+    const manager = Main.extensionManager;
+    for (const uuid of [ORLA, AEROTASK])
+        info(`${uuid} state=${manager.lookup(uuid)?.state}`);
+    Main.overview.hide();
+    await waitFor(() => !Main.overview.visible, 3000);
+    await startWindow('--white');
+    await sleep(2500);
+
+    audit('desktop');
+    await shoot(out, 's-desktop');
+    report(!drawn(Main.panel) || manager.lookup(AEROTASK)?.state !== 1 ||
+        !Main.panel.has_style_class_name('aero-blur-skip'),
+        'the top bar keeps AeroTask\'s own glass (no second glass)');
+    await openEach(out);
+
+    await orlaMenu(out);
+    await aeroTaskContract(settings);
+
+    Main.overview.show();
+    await waitFor(() => Main.overview.visible, 3000);
+    await sleep(1200);
+    audit('overview');
+    await shoot(out, 's-overview');
+    Main.overview.dash.showAppsButton.checked = true;
+    await sleep(1200);
+    audit('app grid');
+    await shoot(out, 's-grid');
+    Main.overview.hide();
+    await waitFor(() => !Main.overview.visible, 3000);
+
+    // Every order of turning them off and on: nothing left behind.
+    const orders = [[UUID, ORLA, AEROTASK], [ORLA, AEROTASK, UUID], [AEROTASK, UUID, ORLA]];
+    for (const order of orders) {
+        for (const uuid of order) {
+            manager.disableExtension(uuid);
+            await sleep(500);
+        }
+        report(glassed().length === 0 && findAll(global.stage, a => hasGlass(a)).length === 0,
+            `off in the order ${order.map(u => u.split('@')[0]).join(', ')}: no Aero Blur glass left`);
+        for (const uuid of [...order].reverse()) {
+            manager.enableExtension(uuid);
+            await sleep(800);
+        }
+        report(await waitFor(() => [UUID, ORLA, AEROTASK].every(u => manager.lookup(u)?.state === 1), 6000),
+            `on again after ${order.map(u => u.split('@')[0]).join(', ')}: all three running`);
+        await sleep(1000);
+        audit(`after ${order[0].split('@')[0]} first`);
+    }
+    await shoot(out, 's-after-cycles');
+    void settings;
+}

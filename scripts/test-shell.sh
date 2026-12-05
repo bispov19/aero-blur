@@ -15,6 +15,7 @@
 #   AERO_TEST_EXTRA_DIRS="/path/a /path/b" AERO_TEST_SCENARIO=compat ./scripts/test-shell.sh
 #   AERO_TEST_SCALE=2 ./scripts/test-shell.sh                # interface scale 2
 #   AERO_TEST_DCONF="dash-enabled=false panel-mode='dynamic'"   # start with these settings
+#   AERO_TEST_DCONF_FILE=/some/dump.ini ./scripts/test-shell.sh  # also load a "dconf dump /" file
 
 set -uo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -49,6 +50,7 @@ dconf write /org/gnome/desktop/background/picture-uri "'$WALLPAPER'"
 dconf write /org/gnome/desktop/background/picture-uri-dark "'$WALLPAPER'"
 dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
 [ -n "${AERO_TEST_SCALE:-}" ] && dconf write /org/gnome/desktop/interface/scaling-factor "uint32 ${AERO_TEST_SCALE:-}"
+[ -n "${AERO_TEST_DCONF_FILE:-}" ] && dconf load / < "${AERO_TEST_DCONF_FILE:-}"
 for pair in ${AERO_TEST_DCONF:-}; do dconf write "/org/gnome/shell/extensions/aero-blur/\${pair%%=*}" "\${pair#*=}"; done
 exec timeout 600 \${AERO_TEST_GDB:+gdb -batch -x $WORK/gdb.cmd --args} gnome-shell --headless --virtual-monitor ${AERO_TEST_MONITOR:-1920x1080} ${AERO_TEST_MONITOR2:+--virtual-monitor $AERO_TEST_MONITOR2} --wayland --no-x11
 INNER

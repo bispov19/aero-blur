@@ -60,11 +60,11 @@ Cada estilo é completo, inclusive o **véu de leitura** dos popups: uma camada 
 **Onde o vidro aparece** (cada um com liga/desliga próprio)
 - **Barras e docks:** barra superior (e as barras do Dash to Panel), dash da Visão geral e docks como o Dash to Dock, lista de janelas do GNOME e teclado na tela.
 - **Popups:** configurações rápidas e os submenus delas (Wi-Fi, Bluetooth…), calendário e os cartões de notificação dentro dele, menus da barra superior, outros menus do Shell, avisos de notificação, indicadores na tela (volume, brilho), alternadores Alt+Tab, alternador de áreas de trabalho, diálogos do Shell (e a tela escurecida atrás deles), candidatos do método de entrada e o aviso de redimensionar janela.
-- **Telas:** fundo da Visão geral (com raio próprio para as áreas de trabalho), pastas de apps (e a grade de apps atrás da pasta aberta), tela de bloqueio, ferramenta de captura de tela e o fundo do **Coverflow Alt-Tab** (extensão).
+- **Telas:** fundo da Visão geral (com raio próprio para as áreas de trabalho, os mesmos cantos arredondados em qualquer tamanho, inclusive nas miniaturas da grade de apps), pastas de apps (a pasta aberta desfoca a grade atrás dela, que fica desfocada na tela inteira, e os blocos das pastas na grade viram vidro arredondado), tela de bloqueio, ferramenta de captura de tela e o fundo do **Coverflow Alt-Tab** (extensão).
 - **Nunca** em janelas de aplicativos nem nos menus internos dos apps.
 
 **Modos**
-- **Estático (padrão nas barras, no dock e nas telas):** o papel de parede de cada monitor é desfocado **uma vez** e guardado em cache, e cada elemento desenha o seu pedaço. Só é refeito quando mudam o papel de parede, um monitor, a escala ou uma configuração.
+- **Estático (padrão nas barras, no dock e nas telas):** o papel de parede de cada monitor é desfocado **uma vez** e guardado em cache, e cada elemento desenha o seu pedaço. Só é refeito quando mudam o papel de parede, um monitor, a escala ou uma configuração. O desfoque é o mesmo do modo dinâmico, então uma intensidade fica igual nos dois modos.
 - **Dinâmico (padrão nos popups, opcional nos outros):** desfoca o que está atrás, inclusive janelas. Com **rastreamento de dano**: enquanto nada atrás mudou e só o conteúdo do próprio popup é redesenhado (um controle deslizante, um relógio), o blur guardado é reaproveitado. Se o popup for desenhado fora da tela por um instante (animações, escurecimento), também usa o blur guardado em vez de piscar para o estático. Ao abrir, o vidro "embaça" junto com o fade.
 
 **Aparência**
@@ -115,6 +115,8 @@ Medido com `scripts/perf.sh` num GNOME Shell 51 de teste na GPU desta máquina (
 - **Dash to Dock** e **Dash to Panel**: o vidro vai na doca e nas barras deles; testado com Dash to Dock 111 e Dash to Panel 74.
 - **Hide Top Bar** (testado com a versão 129): o vidro acompanha a barra quando ela se esconde.
 - **Coverflow Alt-Tab** (testado com a versão 92): o fundo dele vira o vidro estático do Aero Blur.
+- **Orla Dock** e **AeroTask** (do mesmo autor): funcionam lado a lado, testados juntos em qualquer ordem de ligar e desligar. A dock da Orla e as formas de vidro do AeroTask continuam com o vidro próprio; os menus da Orla e os menus comuns do AeroTask ganham o vidro do Aero Blur. Quando o AeroTask desenha a barra (estilos Transparente, Preto e Vidro) ou os menus no estilo Farol, ele avisa e o Aero Blur não põe um segundo vidro; no estilo GNOME da barra, o vidro do Aero Blur aparece nela. Veja [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+- **Outras extensões** podem pedir que o Aero Blur não ponha vidro num widget delas com a classe CSS `aero-blur-skip` ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)).
 - **Blur my Shell**: testado com ele desativado. Com os dois ativos ao mesmo tempo, os mesmos elementos ficariam com dois desfoques.
 
 ## Instalação (a partir do código-fonte)
@@ -181,6 +183,12 @@ AERO_TEST_SCENARIO=compat AERO_TEST_EXTRA_DIRS="/pasta/dash-to-dock /pasta/dash-
 
 O mesmo cenário aceita o Hide Top Bar e o Coverflow Alt-Tab. Eles só são carregados dentro do Shell de teste; nada é instalado no seu usuário.
 
+```sh
+./scripts/test-siblings.sh
+```
+
+Aero Blur com a Orla Dock e o AeroTask (as pastas `../orla-dock` e `../aerotask` ao lado desta, ou as cópias instaladas): um só vidro em cada superfície, o contrato `aero-blur-skip`, os menus da Orla, e ligar e desligar as três em várias ordens sem sobrar nada.
+
 Logs da sessão principal:
 
 ```sh
@@ -195,6 +203,8 @@ journalctl -f -o cat /usr/bin/gnome-shell
 | `lib/render/glassEffect.js` | O vidro: um `Clutter.Effect` que desenha sombra e vidro antes do próprio widget (estático e dinâmico) |
 | `lib/render/shaders.js` | Os shaders: o vidro é montado na ordem de efeitos escolhida (cantos, brilho, contraste, saturação, tonalidade com mistura, ruído, pixelização, liquid glass, borda, degradê, texto legível), a sombra e o blur dinâmico |
 | `lib/render/backdrops.js` | O cache do papel de parede desfocado (um por monitor e intensidade) e as imagens próprias |
+| `lib/render/cachedBlur.js` | O desfoque guardado do modo estático e das imagens (o mesmo do dinâmico, feito uma vez) |
+| `lib/render/gpu.js` | Peças de GPU comuns: buffers, pipelines de shader e o plano do desfoque |
 | `lib/render/damage.js` | Rastreamento de dano: sabe quando o que está atrás do vidro pode ter mudado |
 | `lib/migrate.js` | Atualiza configurações salvas por versões anteriores |
 | `lib/log.js` | Mensagens detalhadas opcionais |

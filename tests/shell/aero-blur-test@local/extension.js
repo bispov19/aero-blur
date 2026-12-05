@@ -25,6 +25,8 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as WorkspaceSwitcherPopup from 'resource:///org/gnome/shell/ui/workspaceSwitcherPopup.js';
 
 import {runCompat} from './compat.js';
+import {runFolders} from './folders.js';
+import {runSiblings} from './siblings.js';
 import {runPerf} from './perf.js';
 
 export const UUID = 'aero-blur@bispov19';
@@ -259,10 +261,28 @@ async function run(settings) {
     await sleep(1200);
     const folder = findAll(Main.layoutManager.overviewGroup, a => a instanceof AppDisplay.FolderIcon)[0];
     if (folder) {
+        report(hasGlass(folder) && folder.has_style_class_name('aero-blur-glass'),
+            'folder tiles in the app grid get glass');
+        settings.set_boolean('app-folders-tiles', false);
+        report(await waitFor(() => !hasGlass(folder)), 'folder tile glass can be turned off');
+        settings.set_boolean('app-folders-tiles', true);
+        report(await waitFor(() => hasGlass(folder)), 'folder tile glass comes back');
         folder.open();
         report(await waitFor(() => hasGlass(folder._dialog?._viewBox), 3000), 'app folders get glass');
-        report(await waitFor(() => folder._dialog?.child?.get_effect(EFFECT)?.mode === 'dynamic', 3000),
+        report(await waitFor(() => folder._dialog?._viewBox?.get_effect(EFFECT)?.mode === 'dynamic', 3000),
+            'an open folder blurs the app grid behind it (dynamic)');
+        const behind = () => Main.layoutManager.overviewGroup.get_children()
+            .find(c => c.name === 'aero-blur-folder-backdrop');
+        report(await waitFor(() => behind()?.get_effect(EFFECT)?.mode === 'dynamic', 3000),
             'the app grid behind an open folder gets dynamic glass');
+        await sleep(600);
+        const dialogBox = folder._dialog.get_transformed_extents();
+        const behindBox = behind()?.get_transformed_extents();
+        report(behindBox && behindBox.get_width() === dialogBox.get_width() &&
+            behindBox.get_height() === dialogBox.get_height(),
+            'the glass behind an open folder covers the whole screen');
+        report(!hasGlass(folder._dialog.child), 'no square glass around the open folder');
+        report(folder._dialog.background_color.alpha < 204, 'a lighter shade over the blurred grid');
         await shoot(out, 'app-folder');
         folder._dialog.popdown();
     } else {
@@ -480,11 +500,29 @@ async function run(settings) {
     await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress, 4000);
     await sleep(600);
     const backgrounds = findAll(Main.layoutManager.overviewGroup, a => a.constructor.name.includes('WorkspaceBackground'));
-    const radii = backgrounds.map(b => b._bgManager?.backgroundActor?.content?.rounded_clip_radius);
-    report(radii.length > 0 && radii.every(r => Math.abs(r - 7) < 0.01), `workspace previews use our radius (${radii})`);
+    // The radius is set in wallpaper pixels and divided by how much the
+    // workspace is shrunk, so on screen every workspace shows 7 px corners.
+    const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
+    const radii = backgrounds.map(b => {
+        const content = b._bgManager?.backgroundActor?.content;
+        const monitor = Main.layoutManager.monitors[b._monitorIndex];
+        const ratio = Math.min(1, b.get_allocation_box().get_width() / monitor.width);
+        return content.rounded_clip_radius * ratio / scaleFactor;
+    });
+    report(radii.length > 0 && radii.every(r => Math.abs(r - 7) < 0.05), `workspace previews use our radius (${radii})`);
     settings.reset('overview-workspace-radius');
     Main.overview.hide();
     await waitFor(() => !Main.overview.visible, 4000);
+
+    // --- Another extension can ask for no glass on a widget (aero-blur-skip).
+    report(Main.extensionManager.lookup(UUID)?.stateObj?.coexist?.version === 1,
+        'the coexistence contract is published');
+    Main.panel.add_style_class_name('aero-blur-skip');
+    report(await waitFor(() => !Main.panel.get_effect(EFFECT).enabled &&
+        !Main.panel.has_style_class_name('aero-blur-glass')), 'aero-blur-skip pauses the glass');
+    Main.panel.remove_style_class_name('aero-blur-skip');
+    report(await waitFor(() => Main.panel.get_effect(EFFECT).enabled &&
+        Main.panel.has_style_class_name('aero-blur-glass')), 'without aero-blur-skip the glass comes back');
 
     // --- Per-element settings.
     settings.set_int('panel-radius', 12);
@@ -576,7 +614,9 @@ export default class AeroBlurTest extends Extension {
         const start = () => {
             const scenario = GLib.getenv('AERO_TEST_PERF') ? 'perf' : GLib.getenv('AERO_TEST_SCENARIO');
             const job = scenario === 'perf' ? runPerf(settings)
-                : scenario === 'compat' ? runCompat(settings) : run(settings);
+                : scenario === 'compat' ? runCompat(settings)
+                    : scenario === 'folders' ? runFolders(settings)
+                    : scenario === 'siblings' ? runSiblings(settings) : run(settings);
             job.catch(e => report(false, `exception: ${e}\n${e.stack}`))
                 .finally(() => {
                     console.log('AEROTEST DONE');

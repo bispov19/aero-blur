@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aero Blur\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:16-0300\n"
+"POT-Creation-Date: 2026-12-04 12:59-0300\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
 "Last-Translator: ViniB19\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -510,55 +510,63 @@ msgstr "Raio dos cantos das áreas de trabalho"
 msgid "-1 keeps the theme radius"
 msgstr "-1 mantém o raio do tema"
 
-#: prefs/elementsPage.js:256
+#: prefs/elementsPage.js:257
 msgid "Blur the apps behind an open folder"
 msgstr "Desfocar os apps atrás de uma pasta aberta"
 
-#: prefs/elementsPage.js:257
+#: prefs/elementsPage.js:258
 msgid "Dynamic, only while a folder is open"
 msgstr "Dinâmico, só enquanto uma pasta está aberta"
 
 #: prefs/elementsPage.js:259
+msgid "Glass on the folder tiles"
+msgstr "Vidro nos blocos das pastas"
+
+#: prefs/elementsPage.js:260
+msgid "The folders in the app grid, with rounded corners"
+msgstr "As pastas na grade de aplicativos, com cantos arredondados"
+
+#: prefs/elementsPage.js:263
 msgid "Blur the dimmed screen behind dialogs"
 msgstr "Desfocar a tela escurecida atrás dos diálogos"
 
-#: prefs/elementsPage.js:260
+#: prefs/elementsPage.js:264
 msgid "Dynamic, only while a dialog is open"
 msgstr "Dinâmico, só enquanto um diálogo está aberto"
 
-#: prefs/elementsPage.js:282
+#: prefs/elementsPage.js:286
 msgid "Corner radius"
 msgstr "Raio dos cantos"
 
-#: prefs/elementsPage.js:283
+#: prefs/elementsPage.js:287
 msgid "Rounded corners"
 msgstr "Cantos arredondados"
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "All"
 msgstr "Todos"
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "Top only"
 msgstr "Só os de cima"
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "Bottom only"
 msgstr "Só os de baixo"
 
-#: prefs/elementsPage.js:284
+#: prefs/elementsPage.js:288
 msgid "None"
 msgstr "Nenhum"
 
-#: prefs/elementsPage.js:285
+#: prefs/elementsPage.js:289
 msgid "Keep the theme background"
 msgstr "Manter o fundo do tema"
 
-#: prefs/elementsPage.js:286
+#: prefs/elementsPage.js:290
 msgid "Draws the theme’s own background over the glass"
 msgstr "Desenha o fundo do próprio tema por cima do vidro"
 
-#: prefs/elementsPage.js:307
+#: prefs/elementsPage.js:311
 msgid "Elements"
 msgstr "Elementos"
 
@@ -840,8 +848,12 @@ msgid "Standard"
 msgstr "Padrão"
 
 #: prefs/stylesPage.js:20
-msgid "A moderate blur of what is behind, darkened, with a translucent veil on popups: the tone of Blur my Shell."
-msgstr "Um desfoque moderado do que está atrás, escurecido, com um véu translúcido nos popups: o tom do Blur my Shell."
+msgid ""
+"A moderate blur of what is behind, darkened, with a translucent veil on "
+"popups: the tone of Blur my Shell."
+msgstr ""
+"Um desfoque moderado do que está atrás, escurecido, com um véu translúcido "
+"nos popups: o tom do Blur my Shell."
 
 #: prefs/stylesPage.js:21
 msgid "Liquid Glass"
@@ -1066,8 +1078,12 @@ msgid "Reading veil"
 msgstr "Véu de leitura"
 
 #: prefs/widgets.js:279
-msgid "A translucent layer on popups that keeps text readable; it grows by itself over bright windows"
-msgstr "Uma camada translúcida nos popups que mantém o texto legível; ela engrossa sozinha sobre janelas claras"
+msgid ""
+"A translucent layer on popups that keeps text readable; it grows by itself "
+"over bright windows"
+msgstr ""
+"Uma camada translúcida nos popups que mantém o texto legível; ela engrossa "
+"sozinha sobre janelas claras"
 
 #: prefs/widgets.js:283
 msgid "Text protection"

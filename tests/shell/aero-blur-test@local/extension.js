@@ -567,7 +567,7 @@ async function run(settings) {
     await waitFor(() => !Main.overview.visible, 4000);
 
     // --- Another extension can ask for no glass on a widget (aero-blur-skip).
-    report(Main.extensionManager.lookup(UUID)?.stateObj?.coexist?.version === 1,
+    report(Main.extensionManager.lookup(UUID)?.stateObj?.coexist?.version >= 1,
         'the coexistence contract is published');
     Main.panel.add_style_class_name('aero-blur-skip');
     report(await waitFor(() => !Main.panel.get_effect(EFFECT).enabled &&
@@ -575,6 +575,64 @@ async function run(settings) {
     Main.panel.remove_style_class_name('aero-blur-skip');
     report(await waitFor(() => Main.panel.get_effect(EFFECT).enabled &&
         Main.panel.has_style_class_name('aero-blur-glass')), 'without aero-blur-skip the glass comes back');
+
+    // --- Other extensions' popups: the aero-blur-surface contract.
+    {
+        const coexist = Main.extensionManager.lookup(UUID).stateObj.coexist;
+        report(coexist.version === 2 && coexist.surfaceClass === 'aero-blur-surface' &&
+            coexist.kinds.includes('osd'), 'the surface contract is published');
+        const holder = new St.Widget({name: 'test-surface-holder'});
+        const hud = new St.BoxLayout({
+            style_class: 'test-hud aero-blur-surface aero-blur-kind-osd',
+            style: 'background-color: rgba(30,30,33,0.86); border-radius: 24px;',
+            x: 200, y: 200, width: 220, height: 150,
+        });
+        holder.add_child(hud);
+        Main.uiGroup.add_child(holder);
+        report(await waitFor(() => hud.get_effect(EFFECT)?.enabled), 'a widget with aero-blur-surface gets glass');
+        report(hud.get_style()?.includes('transparent'), 'its own background makes way for the glass');
+        settings.set_int('osd-radius', 13);
+        report(await waitFor(() => hud.get_effect(EFFECT)?._options.radius === 13),
+            'it follows the settings of its kind live (radius)');
+        settings.set_string('osd-mode', 'static');
+        report(await waitFor(() => hud.get_effect(EFFECT)?.mode === 'static'), 'it follows the mode');
+        settings.set_boolean('osd-enabled', false);
+        report(await waitFor(() => !hud.get_effect(EFFECT) && !hud.get_style()?.includes('transparent')),
+            'switching the kind off gives the widget its own look back');
+        settings.set_boolean('osd-enabled', true);
+        report(await waitFor(() => hud.get_effect(EFFECT)?.enabled), 'switching it on brings the glass back');
+        settings.set_int('notifications-radius', 9);
+        hud.remove_style_class_name('aero-blur-kind-osd');
+        hud.add_style_class_name('aero-blur-kind-notifications');
+        report(await waitFor(() => hud.get_effect(EFFECT)?._options.radius === 9), 'a new kind takes its look');
+        hud.add_style_class_name('aero-blur-radius-theme');
+        hud.style = 'border-radius: 17px;';
+        report(await waitFor(() => Math.abs((hud.get_effect(EFFECT)?._options.radius ?? 0) - 17) < 0.5),
+            'aero-blur-radius-theme keeps the widget\'s own corner radius');
+        hud.remove_style_class_name('aero-blur-surface');
+        report(await waitFor(() => !hud.get_effect(EFFECT)), 'removing the class removes the glass');
+        hud.add_style_class_name('aero-blur-surface');
+        report(await waitFor(() => hud.get_effect(EFFECT)?.enabled), 'adding it again brings the glass back');
+        const late = new St.Widget({width: 50, height: 50});
+        Main.uiGroup.add_child(late);
+        await sleep(100);
+        late.add_style_class_name('aero-blur-surface');
+        coexist.surface(late);
+        report(await waitFor(() => late.get_effect(EFFECT)?.enabled), 'coexist.surface() picks up a class added later');
+        // A surface that is already there when Aero Blur starts is found.
+        Main.extensionManager.disableExtension(UUID);
+        await sleep(400);
+        report(!hud.get_effect(EFFECT) && !hud.get_style()?.includes('transparent'),
+            'Aero Blur off: the surface keeps its own look, nothing left');
+        Main.extensionManager.enableExtension(UUID);
+        report(await waitFor(() => hud.get_effect(EFFECT)?.enabled, 4000),
+            'Aero Blur on: a surface that was already there gets the glass');
+        holder.destroy();
+        late.destroy();
+        await sleep(200);
+        for (const key of ['osd-radius', 'osd-mode', 'notifications-radius'])
+            settings.reset(key);
+    }
 
     // --- Per-element settings.
     settings.set_int('panel-radius', 12);

@@ -6,7 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Aero Blur next to other extensions
 
-Contract version 1. Aero Blur puts its glass on GNOME Shell surfaces. An extension that draws
+Contract version 2. Version 2 adds the `aero-blur-surface` class, which gives any popup of another
+extension Aero Blur's glass; it is described (in Portuguese) in [INTEGRATION.md](../INTEGRATION.md).
+This page covers version 1, which still applies.
+
+Aero Blur puts its glass on GNOME Shell surfaces. An extension that draws
 its own glass or background on one of them can ask Aero Blur to step back, so a surface never
 gets two glasses.
 
@@ -31,7 +35,7 @@ The class is read on the widget that gets the glass: the top bar (`Main.panel`),
 
 ```js
 const aero = Main.extensionManager.lookup('aero-blur@bispov19')?.stateObj?.coexist;
-aero?.version      // 1
+aero?.version      // 2 (see INTEGRATION.md for what 2 adds)
 aero?.skipClass    // 'aero-blur-skip'
 aero?.glassClass   // 'aero-blur-glass': on every widget that shows Aero Blur's glass now
 ```

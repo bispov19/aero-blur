@@ -11,6 +11,7 @@
 // surfaces they leave plain get Aero Blur's glass, and that turning any of
 // them off and on again in any order leaves nothing behind.
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -173,6 +174,50 @@ async function aeroTaskContract(settings) {
     await sleep(500);
 }
 
+// AeroTask's own volume HUD, with the classes INTEGRATION.md asks AeroTask
+// to add (put on here, as AeroTask does not have them yet).
+async function aeroTaskHud(out) {
+    const manager = Main.extensionManager;
+    const findHud = () => findAll(Main.uiGroup, a => a.has_style_class_name?.('aerotask-hud'))[0];
+    // The classes INTEGRATION.md asks AeroTask to add (put on here, as
+    // AeroTask does not have them yet).
+    const mark = hud => {
+        hud.add_style_class_name('aero-blur-surface');
+        hud.add_style_class_name('aero-blur-kind-osd');
+        manager.lookup(UUID).stateObj.coexist?.surface(hud);
+    };
+    const show = () => Main.osdWindowManager.show(Gio.ThemedIcon.new('audio-volume-medium-symbolic'), null,
+        {[Main.layoutManager.primaryIndex]: {level: 0.56, maxLevel: 1}});
+    let hud = findHud();
+    if (!hud) {
+        info('AeroTask HUD not found; skipped');
+        return;
+    }
+    mark(hud);
+    show();
+    await sleep(500);
+    report(hud.visible && hud.get_effect(EFFECT)?.enabled, 'AeroTask volume HUD: Aero Blur glass with the OSD style');
+    await shoot(out, 's-aerotask-hud');
+    await sleep(1800);
+
+    // Turning Aero Blur off and on: GNOME also turns off and on again the
+    // extensions enabled after it (AeroTask builds a new HUD).
+    manager.disableExtension(UUID);
+    await sleep(500);
+    hud = findHud();
+    report(!hud || !hud.get_effect(EFFECT), 'Aero Blur off: no glass left on the HUD');
+    manager.enableExtension(UUID);
+    await waitFor(() => manager.lookup(UUID)?.state === 1 && manager.lookup(AEROTASK)?.state === 1, 4000);
+    await sleep(500);
+    hud = findHud();
+    if (hud) {
+        mark(hud);
+        show();
+        report(await waitFor(() => hud.get_effect(EFFECT)?.enabled, 3000), 'Aero Blur on again: the HUD gets the glass');
+        await sleep(2000);
+    }
+}
+
 export async function runSiblings(settings) {
     const out = GLib.getenv('AERO_TEST_OUT');
     const manager = Main.extensionManager;
@@ -191,6 +236,7 @@ export async function runSiblings(settings) {
     await openEach(out);
 
     await orlaMenu(out);
+    await aeroTaskHud(out);
     await aeroTaskContract(settings);
 
     Main.overview.show();

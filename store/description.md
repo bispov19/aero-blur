@@ -20,7 +20,7 @@ Styles can be global, presets (start from six ready-made looks, then create, dup
 
 Preferences in English and Brazilian Portuguese.
 
-It also works with Dash to Dock, Dash to Panel, Hide Top Bar and Coverflow Alt-Tab (whose wallpaper background becomes glass), and side by side with Orla Dock and AeroTask. Other extensions can ask for no glass on a widget of theirs with the aero-blur-skip style class.
+It also works with Dash to Dock, Dash to Panel, Hide Top Bar and Coverflow Alt-Tab (whose wallpaper background becomes glass), and side by side with Orla Dock and AeroTask. Other extensions can give any popup of theirs Aero Blur's glass with the aero-blur-surface style class, or ask for none with aero-blur-skip.
 
 ## Tested on
 

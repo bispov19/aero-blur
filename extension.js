@@ -37,6 +37,9 @@ import {SKIP_CLASS} from './lib/glassHost.js';
 import * as Hooks from './lib/hooks.js';
 import * as Log from './lib/log.js';
 import {migrate} from './lib/migrate.js';
+import {
+    KIND_PREFIX, RADIUS_THEME_CLASS, SURFACE_CLASS, SURFACE_KINDS, SurfaceWatcher,
+} from './lib/surfaces.js';
 import {BackdropRegistry} from './lib/render/backdrops.js';
 import {releaseSharedResources} from './lib/render/glassEffect.js';
 import {STYLE_KEYS, elementInfo, resolveOptions, resolveStyle} from './lib/style.js';
@@ -57,9 +60,19 @@ const GRADIENT_KEYS = {'panel': 'panel-gradient', 'window-list': 'window-list-gr
 
 export default class AeroBlurExtension extends Extension {
     enable() {
-        // What other extensions can read (docs/COMPATIBILITY.md):
+        // What other extensions can read (INTEGRATION.md):
         //   Main.extensionManager.lookup('aero-blur@bispov19')?.stateObj?.coexist
-        this.coexist = Object.freeze({version: 1, skipClass: SKIP_CLASS, glassClass: 'aero-blur-glass'});
+        this._surfaces = new SurfaceWatcher(id => this._active?.get(id) ?? null);
+        this.coexist = Object.freeze({
+            version: 2,
+            skipClass: SKIP_CLASS,
+            glassClass: 'aero-blur-glass',
+            surfaceClass: SURFACE_CLASS,
+            kindPrefix: KIND_PREFIX,
+            radiusThemeClass: RADIUS_THEME_CLASS,
+            kinds: SURFACE_KINDS,
+            surface: actor => this._surfaces?.add(actor),
+        });
         this._settings = this.getSettings();
         migrate(this._settings);
         Log.setDebug(this._settings.get_boolean('debug'));
@@ -80,6 +93,8 @@ export default class AeroBlurExtension extends Extension {
         this._settings.connectObject('changed', (_settings, key) => this._onSettingChanged(key), this);
 
         this._syncAll();
+        // Other extensions' popups (INTEGRATION.md), once the elements run.
+        this._surfaces.enable();
     }
 
     // This extension also runs on the lock screen ("unlock-dialog" session
@@ -90,6 +105,8 @@ export default class AeroBlurExtension extends Extension {
         this._power.disconnectObject(this);
         St.Settings.get().disconnectObject(this);
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
+        this._surfaces.disable();
+        this._surfaces = null;
         for (const id of [...this._active.keys()])
             this._stop(id);
         Hooks.restoreAll();
@@ -211,6 +228,7 @@ export default class AeroBlurExtension extends Extension {
         try {
             element.enable();
             this._active.set(ElementClass.id, element);
+            this._surfaces?.sync(ElementClass.id);
             Log.debug(`started ${ElementClass.id}`);
         } catch (e) {
             console.error(`Aero Blur: could not start "${ElementClass.id}":`, e);
@@ -227,6 +245,7 @@ export default class AeroBlurExtension extends Extension {
         this._active.delete(id);
         try {
             element.disable();
+            this._surfaces?.dropped(id);
             Log.debug(`stopped ${id}`);
         } catch (e) {
             console.error(`Aero Blur: could not stop "${id}":`, e);

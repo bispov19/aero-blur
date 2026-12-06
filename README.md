@@ -116,7 +116,7 @@ Medido com `scripts/perf.sh` num GNOME Shell 51 de teste na GPU desta máquina (
 - **Hide Top Bar** (testado com a versão 129): o vidro acompanha a barra quando ela se esconde.
 - **Coverflow Alt-Tab** (testado com a versão 92): o fundo dele vira o vidro estático do Aero Blur.
 - **Orla Dock** e **AeroTask** (do mesmo autor): funcionam lado a lado, testados juntos em qualquer ordem de ligar e desligar. A dock da Orla e as formas de vidro do AeroTask continuam com o vidro próprio; os menus da Orla e os menus comuns do AeroTask ganham o vidro do Aero Blur. Quando o AeroTask desenha a barra (estilos Transparente, Preto e Vidro) ou os menus no estilo Farol, ele avisa e o Aero Blur não põe um segundo vidro; no estilo GNOME da barra, o vidro do Aero Blur aparece nela. Veja [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
-- **Outras extensões** podem pedir que o Aero Blur não ponha vidro num widget delas com a classe CSS `aero-blur-skip` ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)).
+- **Outras extensões** podem pedir o vidro do Aero Blur para qualquer popup delas com a classe CSS `aero-blur-surface` (e o tipo, como `aero-blur-kind-osd`), seguindo as configurações do Aero Blur na hora; ou pedir que ele não ponha vidro com `aero-blur-skip`. Veja [INTEGRATION.md](INTEGRATION.md).
 - **Blur my Shell**: testado com ele desativado. Com os dois ativos ao mesmo tempo, os mesmos elementos ficariam com dois desfoques.
 
 ## Instalação (a partir do código-fonte)

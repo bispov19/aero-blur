@@ -26,8 +26,10 @@ import * as WorkspaceSwitcherPopup from 'resource:///org/gnome/shell/ui/workspac
 
 import {runCompat} from './compat.js';
 import {runFlicker} from './flicker.js';
+import {runFolderMotion} from './folderMotion.js';
 import {runFolders} from './folders.js';
 import {runSiblings} from './siblings.js';
+import {runSnapshot} from './snapshot.js';
 import {runPerf} from './perf.js';
 
 export const UUID = 'aero-blur@bispov19';
@@ -730,6 +732,8 @@ export default class AeroBlurTest extends Extension {
                 : scenario === 'compat' ? runCompat(settings)
                     : scenario === 'folders' ? runFolders(settings)
                     : scenario === 'flicker' ? runFlicker(settings)
+                    : scenario === 'folder-motion' ? runFolderMotion(settings)
+                    : scenario === 'snapshot' ? runSnapshot(settings)
                     : scenario === 'siblings' ? runSiblings(settings) : run(settings);
             job.catch(e => report(false, `exception: ${e}\n${e.stack}`))
                 .finally(() => {

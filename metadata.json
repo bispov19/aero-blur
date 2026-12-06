@@ -11,7 +11,7 @@
   "license": "GPL-3.0-or-later",
   "settings-schema": "org.gnome.shell.extensions.aero-blur",
   "gettext-domain": "aero-blur",
-  "version-name": "0.8.0",
+  "version-name": "0.9.0",
   "session-modes": [
     "user",
     "unlock-dialog"

@@ -122,8 +122,10 @@ async function orlaMenu(out) {
     await sleep(500);
 }
 
-// AeroTask: where it draws its own glass (the bar in its own styles, menus
-// with the Farol look), it puts "aero-blur-skip" and Aero Blur steps back.
+// AeroTask (contract version 2, INTEGRATION.md): with Aero Blur running it
+// draws no glass of its own. Its "glass" bar style and its Farol menus get
+// Aero Blur's glass; only the bar styles that are not glass ("black",
+// "transparent") put "aero-blur-skip" and Aero Blur steps back.
 async function aeroTaskContract(settings) {
     const task = Main.extensionManager.lookup(AEROTASK);
     if (task?.state !== 1) {
@@ -136,7 +138,11 @@ async function aeroTaskContract(settings) {
     settings.set_boolean('panel-enabled', true);
     await sleep(500);
 
-    for (const style of ['glass', 'black', 'transparent']) {
+    taskSettings.set_string('panel-style', 'glass');
+    report(await waitFor(() => !Main.panel.has_style_class_name('aero-blur-skip') &&
+        Main.panel.get_effect(EFFECT)?.enabled && !task.stateObj._panelLook?._glass),
+    'AeroTask bar "glass": Aero Blur glass, none of its own');
+    for (const style of ['black', 'transparent']) {
         taskSettings.set_string('panel-style', style);
         report(await waitFor(() => Main.panel.has_style_class_name('aero-blur-skip') &&
             !Main.panel.get_effect(EFFECT)?.enabled && !Main.panel.has_style_class_name('aero-blur-glass')),
@@ -165,7 +171,7 @@ async function aeroTaskContract(settings) {
         menu.close(false);
         await sleep(400);
     };
-    await tryMenu(true, true, 'AeroTask Farol menus: one glass (its own)');
+    await tryMenu(true, false, 'AeroTask Farol menus: Aero Blur glass, none of its own');
     await tryMenu(false, false, 'AeroTask plain menus: Aero Blur glass');
 
     taskSettings.set_string('panel-style', before.style);

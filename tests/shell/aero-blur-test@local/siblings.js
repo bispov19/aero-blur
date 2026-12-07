@@ -44,7 +44,8 @@ function otherGlass(actor) {
     const found = [];
     for (let a = actor, depth = 0; a && depth < 6; a = a.get_parent(), depth++) {
         for (const effect of a.get_effects()) {
-            if (effect.get_name() === EFFECT)
+            // A switched-off effect draws nothing: it is not a second glass.
+            if (effect.get_name() === EFFECT || !effect.enabled)
                 continue;
             const name = `${effect.constructor.name} ${effect.get_name() ?? ''}`;
             if (/blur|glass/i.test(name) || OWN_GLASS.test(name))
@@ -54,7 +55,7 @@ function otherGlass(actor) {
     for (const child of findAll(actor, c => c !== actor)) {
         for (const effect of child.get_effects()) {
             const name = `${effect.constructor.name} ${effect.get_name() ?? ''}`;
-            if (effect.get_name() !== EFFECT && (/blur|glass/i.test(name) || OWN_GLASS.test(name)))
+            if (effect.enabled && effect.get_name() !== EFFECT && (/blur|glass/i.test(name) || OWN_GLASS.test(name)))
                 found.push(`${describe(child)}:${name}`);
         }
     }
@@ -101,8 +102,9 @@ async function openEach(out) {
     }
 }
 
-// Orla Dock's own menus (right click on a dock icon) are plain Shell menus:
-// they get Aero Blur's glass like every other menu.
+// Orla Dock's own menus (right click on a dock icon): Orla Dock draws their
+// glass itself (following this extension's "Other menus" style when its
+// material follows Aero Blur) and marks them aero-blur-skip: one glass only.
 async function orlaMenu(out) {
     const orla = Main.extensionManager.lookup(ORLA);
     const dock = orla?.stateObj?._manager?.docks?.[0];
@@ -114,8 +116,27 @@ async function orlaMenu(out) {
     const {AppMenu} = await import(`file://${orla.path}/lib/appMenu.js`);
     dock.openMenu(item, new AppMenu(item));
     await sleep(700);
-    report(hasGlass(dock._menu?.box) && dock._menu.box.get_effect(EFFECT).enabled,
-        'Orla Dock: its app menu gets Aero Blur glass');
+    const box = dock._menu?.box;
+    // Aero Blur keeps its effect on a skipped widget, switched off, ready to come
+    // back if the class goes away: what counts is that only one glass is ON.
+    const on = box?.get_effects().filter(e => e.enabled && /glass/i.test(e.get_name() ?? '')) ?? [];
+    // With Orla Dock's glass on, its own (aero-blur-skip); with it off, Aero Blur's.
+    const orlaOn = orla.stateObj.getSettings().get_boolean('blur-enabled');
+    const want = orlaOn ? 'orla-surface-glass' : EFFECT;
+    report(Boolean(box) && on.length === 1 && on[0].get_name() === want,
+        `Orla Dock: its app menu has one glass, ${orlaOn ? 'Orla Dock\'s' : 'Aero Blur\'s'} (${on.map(e => e.get_name())})`);
+    if (!orlaOn) {
+        dock._menu?.close();
+        await sleep(400);
+        orla.stateObj.getSettings().set_boolean('blur-enabled', true);
+        await sleep(600);
+        dock.openMenu(item, new AppMenu(item));
+        await sleep(700);
+        const again = dock._menu?.box?.get_effects().filter(e => e.enabled && /glass/i.test(e.get_name() ?? '')) ?? [];
+        report(again.length === 1 && again[0].get_name() === 'orla-surface-glass',
+            `Orla Dock glass on: its app menu has one glass, Orla Dock's (${again.map(e => e.get_name())})`);
+        orla.stateObj.getSettings().reset('blur-enabled');
+    }
     audit('Orla Dock menu');
     await shoot(out, 's-orla-menu');
     dock._menu?.close();

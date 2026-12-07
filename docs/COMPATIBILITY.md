@@ -47,8 +47,8 @@ its own background over it (that would cover the glass) nor rewrite its `border-
 
 | Surface | Glass |
 | --- | --- |
-| Orla Dock: the dock, its folder stacks, its start menu, its taskbar | Orla Dock's own |
-| Orla Dock: app and file menus (right click) | Aero Blur's ("Other menus") |
+| Orla Dock: the dock, its folder stacks, its start menu, its taskbar | Orla Dock's own; with "Follow Aero Blur" (its default) it uses this extension's Dock (`dash`) style, live |
+| Orla Dock: app and file menus (right click), labels, window previews | Orla Dock's own (`aero-blur-skip`); with "Follow Aero Blur" it uses Aero Blur's "Other menus" style, live |
 | AeroTask: top bar in its Transparent, Black and Glass styles | AeroTask's (it adds `aero-blur-skip`) |
 | AeroTask: top bar in the GNOME style | Aero Blur's (top bar element) |
 | AeroTask: menus with the Farol look | AeroTask's (it adds `aero-blur-skip`) |
@@ -56,3 +56,12 @@ its own background over it (that would cover the glass) nor rewrite its `border-
 
 `scripts/test-siblings.sh` checks all of this in a headless GNOME Shell with the three
 extensions, including turning them off and on in several orders.
+
+### Orla Dock follows Aero Blur's material
+
+Orla Dock draws the glass of its own dock and popups (the dock's glass keeps a fixed size while its
+icons magnify, so nothing is redrawn per frame) and marks them `aero-blur-skip`: one glass per actor.
+Its material can follow Aero Blur: it reads Aero Blur's settings (the `dash` element for the dock,
+`menus` for its popups), the ready-made looks with the same values, and the presets saved here, and
+updates live when Aero Blur is turned on, off, reloaded or changed. Its Liquid Glass uses a faithful
+port of this extension's glass shader. Details: `docs/AERO-BLUR.md` in Orla Dock.

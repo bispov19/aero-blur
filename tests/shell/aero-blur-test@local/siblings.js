@@ -143,10 +143,10 @@ async function orlaMenu(out) {
     await sleep(500);
 }
 
-// AeroTask (contract version 2, INTEGRATION.md): with Aero Blur running it
-// draws no glass of its own. Its "glass" bar style and its Farol menus get
-// Aero Blur's glass; only the bar styles that are not glass ("black",
-// "transparent") put "aero-blur-skip" and Aero Blur steps back.
+// AeroTask: its top bar is always its own (2026-12-07). In every bar style
+// (transparent, GNOME default, glass, Liquid Glass, standard blur) it puts
+// "aero-blur-skip" on the bar and Aero Blur steps back there, even with its
+// "Top bar" element on. Its popups keep Aero Blur's glass (checked below).
 async function aeroTaskContract(settings) {
     const task = Main.extensionManager.lookup(AEROTASK);
     if (task?.state !== 1) {
@@ -159,19 +159,12 @@ async function aeroTaskContract(settings) {
     settings.set_boolean('panel-enabled', true);
     await sleep(500);
 
-    taskSettings.set_string('panel-style', 'glass');
-    report(await waitFor(() => !Main.panel.has_style_class_name('aero-blur-skip') &&
-        Main.panel.get_effect(EFFECT)?.enabled && !task.stateObj._panelLook?._glass),
-    'AeroTask bar "glass": Aero Blur glass, none of its own');
-    for (const style of ['black', 'transparent']) {
+    for (const style of ['glass', 'liquid', 'blur', 'transparent', 'gnome']) {
         taskSettings.set_string('panel-style', style);
         report(await waitFor(() => Main.panel.has_style_class_name('aero-blur-skip') &&
             !Main.panel.get_effect(EFFECT)?.enabled && !Main.panel.has_style_class_name('aero-blur-glass')),
-        `AeroTask bar "${style}": Aero Blur steps back`);
+        `AeroTask bar "${style}": the bar is AeroTask's, Aero Blur steps back`);
     }
-    taskSettings.set_string('panel-style', 'gnome');
-    report(await waitFor(() => !Main.panel.has_style_class_name('aero-blur-skip') &&
-        Main.panel.get_effect(EFFECT)?.enabled), 'AeroTask bar "gnome": the bar gets Aero Blur glass');
 
     // Turning the Farol look on or off rebuilds AeroTask's bar: look the
     // clock up again each time.

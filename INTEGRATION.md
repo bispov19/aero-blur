@@ -138,6 +138,10 @@ Nada disso foi alterado no AeroTask ainda.
    Os menus no estilo Farol deixam de ter desfoque próprio: a forma desenha só o contorno com os
    ombros e a tinta, e o vidro vem do Aero Blur (`aero-blur-surface aero-blur-kind-panel-menus` na
    caixa, sem `aero-blur-skip`). Sem o Aero Blur, os dois continuam como hoje.
+   **Decidido em 2026-12-07 (pedido do usuário):** a barra superior é sempre do AeroTask. Em todos os
+   estilos dele (Transparente, Padrão GNOME, Vidro, Liquid Glass, Blur padrão) ele põe `aero-blur-skip`
+   em `Main.panel`, e o elemento "Barra superior" do Aero Blur não põe vidro nela. O resto do Shell
+   (menus, dock, centro de controle, notificações, Visão Geral) continua com o Aero Blur.
 5. **`_applyAppearance` (`lib/popup.js`)**: já não mexe em caixas com `aero-blur-glass`. Nada a
    mudar.
 6. **Teste**: no repositório do Aero Blur, `scripts/test-siblings.sh` já põe as classes do item 1 no

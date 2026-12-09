@@ -31,6 +31,7 @@ import {runFolders} from './folders.js';
 import {runSiblings} from './siblings.js';
 import {runSnapshot} from './snapshot.js';
 import {runPerf} from './perf.js';
+import {runPopupMotion} from './popupMotion.js';
 
 export const UUID = 'aero-blur@bispov19';
 export const EFFECT = 'aero-blur-glass';
@@ -734,6 +735,7 @@ export default class AeroBlurTest extends Extension {
                     : scenario === 'flicker' ? runFlicker(settings)
                     : scenario === 'folder-motion' ? runFolderMotion(settings)
                     : scenario === 'snapshot' ? runSnapshot(settings)
+                    : scenario === 'popup-motion' ? runPopupMotion(settings)
                     : scenario === 'siblings' ? runSiblings(settings) : run(settings);
             job.catch(e => report(false, `exception: ${e}\n${e.stack}`))
                 .finally(() => {

@@ -35,13 +35,13 @@ function readText(path) {
     }
 }
 
-function cpuSeconds() {
+export function cpuSeconds() {
     const stat = readText('/proc/self/stat');
     const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
     return (Number(fields[11]) + Number(fields[12])) / TICKS;
 }
 
-function gpuSeconds() {
+export function gpuSeconds() {
     const clients = new Map();
     const dir = Gio.File.new_for_path('/proc/self/fdinfo');
     const children = dir.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);

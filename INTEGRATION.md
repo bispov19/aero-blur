@@ -112,6 +112,21 @@ Use sempre `?.`: com o Aero Blur desligado, `coexist` não existe, e as classes 
   quando ele é desenhado. Parado, um popup estático só lê um wallpaper desfocado guardado; um
   dinâmico reaproveita o desfoque enquanto nada atrás muda.
 
+## 3b. Animações (para quem cria popups)
+
+Não há chamada a fazer. Anime o próprio widget (ou um pai dele) como o GNOME faz, com `ease()` em
+`opacity`, `scale_x`/`scale_y` e `translation_x`/`translation_y`, e o vidro acompanha em cada quadro:
+
+- **Intensidade junto com a opacidade:** o vidro aparece e some com a opacidade do widget; o raio do
+  desfoque fica fixo, então o desfoque não é refeito durante o fade.
+- **Um desfoque por abertura:** enquanto o widget se move, cresce ou faz fade, o desfoque é feito uma
+  vez para uma área um pouco maior que ele, e os quadros seguintes usam a parte certa dela, enquanto
+  o que está atrás não muda. Reabrir sobre a mesma tela não desfoca de novo.
+- **Sem realocação:** os buffers só crescem, em degraus, e nunca são refeitos a cada quadro.
+- Para abrir e fechar rápido, chame `remove_all_transitions()` (ou deixe o `ease()` substituir as
+  transições) antes de começar a nova: o vidro não guarda estado da animação.
+- As durações do `ease()` já seguem "reduzir animações" e o fator de lentidão do GNOME.
+
 ## 4. O que o AeroTask precisa mudar
 
 Nada disso foi alterado no AeroTask ainda.
